@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Acceso</title>
+<style>
+:root{--bg:#000;--p1:#0A0A0A;--p2:#121212;--b1:#222;--b2:#333;--tx:#E0E0E0;--hi:#FFF;--mu:#8a8a8a;--ok:#0e9f6e;--okbg:#04261b;--warn:#d97706;--warnbg:#2a1a04;--bad:#dc2626;--badbg:#2a0808;
+  --font:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;--mono:ui-monospace,Menlo,Consolas,monospace}
+body.sun{--bg:#fff;--p1:#f4f4f4;--p2:#ebebeb;--b1:#d0d0d0;--b2:#b5b5b5;--tx:#111;--hi:#000;--mu:#555;--okbg:#e6f7f0;--warnbg:#fff3e0;--badbg:#fdecec}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--tx);font-family:var(--font)}
+.app{max-width:480px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;padding:calc(14px + env(safe-area-inset-top)) 18px calc(18px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;gap:12px}
+header img{height:44px;max-width:120px;object-fit:contain;border-radius:8px}
+header .t{flex:1;min-width:0}
+header b{display:block;color:var(--hi);font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header small{color:var(--mu);font-size:13px}
+.sunbtn{width:48px;height:48px;border-radius:14px;border:1px solid var(--b2);background:var(--p1);color:var(--tx);font-size:20px}
+.steps{display:flex;gap:6px;margin:18px 0 6px}
+.steps div{flex:1;height:6px;border-radius:3px;background:var(--b1);transition:.3s}
+.steps div.on{background:var(--hi)}
+.stepl{display:flex;justify-content:space-between;color:var(--mu);font-size:12px;margin-bottom:14px}
+.stepl span.on{color:var(--hi);font-weight:600}
+main{flex:1;display:flex;flex-direction:column;gap:14px}
+.card{background:var(--p1);border:1px solid var(--b1);border-radius:20px;padding:18px}
+.point{display:flex;align-items:center;gap:14px}
+.point .ic{width:52px;height:52px;border-radius:16px;background:var(--p2);display:grid;place-items:center;font-size:26px;flex:none}
+.point b{color:var(--hi);font-size:20px;display:block}
+.point small{color:var(--mu)}
+.muted{color:var(--mu);font-size:14px;line-height:1.5}
+.spacer{flex:1}
+.acts{display:flex;flex-direction:column;gap:10px;margin-top:auto;padding-top:8px}
+.btn{min-height:58px;border-radius:16px;border:1px solid var(--b2);background:var(--p2);color:var(--hi);font-size:18px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;width:100%;text-decoration:none;font-family:inherit;transition:transform .08s}
+.btn:active{transform:scale(.98)}
+.btn.primary{background:var(--hi);color:var(--bg);border-color:var(--hi);min-height:66px;font-size:20px}
+.btn.ghost{background:transparent}
+.btn[disabled]{opacity:.45;pointer-events:none}
+label.f{display:flex;flex-direction:column;gap:8px;color:var(--mu);font-size:13px;letter-spacing:.5px;text-transform:uppercase}
+input.in{min-height:64px;border-radius:16px;border:1px solid var(--b2);background:var(--bg);color:var(--hi);font-size:24px;padding:0 18px;font-family:var(--mono);letter-spacing:3px;text-transform:uppercase;width:100%}
+input.in.txt{font-family:var(--font);letter-spacing:0;text-transform:none;font-size:18px}
+input.in:focus{outline:none;border-color:var(--hi)}
+.plate-hint{color:var(--mu);font-size:13px}
+/* ticket estilo boarding pass */
+.ticket{background:var(--p1);border:1px solid var(--b2);border-radius:22px;overflow:hidden}
+.ticket .top{padding:18px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.ticket .plate{font-family:var(--mono);font-size:30px;color:var(--hi);letter-spacing:2px;font-variant-numeric:tabular-nums}
+.ticket .id{font-family:var(--mono);color:var(--mu);font-size:13px}
+.ticket .st{padding:6px 12px;border-radius:999px;font-size:13px;font-weight:700;border:1px solid var(--b2)}
+.ticket .st.paid{background:var(--okbg);color:var(--ok);border-color:var(--ok)}
+.ticket .st.due{background:var(--warnbg);color:var(--warn);border-color:var(--warn)}
+.ticket .cut{border-top:2px dashed var(--b2);margin:0 14px;position:relative}
+.ticket .cut::before,.ticket .cut::after{content:"";position:absolute;top:-11px;width:20px;height:20px;border-radius:50%;background:var(--bg)}
+.ticket .cut::before{left:-25px}.ticket .cut::after{right:-25px}
+.ticket .mid{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:18px}
+.ticket .mid small{display:block;color:var(--mu);font-size:12px;text-transform:uppercase;letter-spacing:.5px}
+.ticket .mid b{display:block;color:var(--hi);font-size:26px;font-variant-numeric:tabular-nums;font-family:var(--mono)}
+.ticket .qr{display:flex;justify-content:center;padding:0 18px 18px}
+.ticket canvas{background:#fff;border-radius:10px;width:180px;height:180px}
+/* resultado */
+.res{position:fixed;inset:0;z-index:20;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:30px 24px calc(30px + env(safe-area-inset-bottom));text-align:center}
+.res.show{display:flex}
+.res.ok{background:var(--okbg)}.res.warn{background:var(--warnbg)}.res.bad{background:var(--badbg)}.res.wait{background:var(--bg)}
+.res .big{width:150px;height:150px;border-radius:50%;display:grid;place-items:center;font-size:70px;border:4px solid currentColor}
+.res.ok .big{color:var(--ok);animation:pop .4s ease-out}.res.warn .big{color:var(--warn)}.res.bad .big{color:var(--bad)}.res.wait .big{color:var(--hi);border-style:dashed;animation:spin 1.6s linear infinite}
+.res h2{margin:0;color:var(--hi);font-size:26px}
+.res p{margin:0;color:var(--tx);font-size:17px;line-height:1.5;max-width:380px}
+.res .acts{width:100%;max-width:420px;margin-top:10px}
+@keyframes pop{0%{transform:scale(.6)}80%{transform:scale(1.06)}100%{transform:scale(1)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.gate{width:160px;height:90px;position:relative}
+.gate .post{position:absolute;left:8px;bottom:0;width:18px;height:70px;background:currentColor;border-radius:4px}
+.gate .arm{position:absolute;left:18px;bottom:56px;width:140px;height:12px;background:currentColor;border-radius:6px;transform-origin:4px 6px;animation:lift 1s .2s ease-in-out forwards}
+@keyframes lift{to{transform:rotate(-80deg)}}
+.door{width:90px;height:130px;border:4px solid currentColor;border-radius:6px;position:relative;perspective:300px}
+.door i{position:absolute;inset:4px;background:currentColor;opacity:.25;transform-origin:left;animation:open 1s .2s ease-in-out forwards}
+@keyframes open{to{transform:rotateY(-70deg)}}
+.foot{color:var(--mu);font-size:11px;text-align:center;margin-top:14px;font-family:var(--mono)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:46px;padding:0 16px;border-radius:999px;border:1px solid var(--b2);background:var(--p1);color:var(--tx);font-size:15px;font-family:inherit}
+.chip.on{background:var(--hi);color:var(--bg)}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <img id="logo" src="assets/logo.svg" alt="" onerror="this.remove()">
+    <div class="t"><b id="biz">Acceso</b><small id="rubro">Conectando…</small></div>
+    <button class="sunbtn" id="sun" aria-label="Alto brillo (pleno sol)" title="Alto brillo">☀</button>
+  </header>
+  <div class="steps" aria-hidden="true"><div id="s1"></div><div id="s2"></div><div id="s3"></div></div>
+  <div class="stepl"><span id="l1">1. Ubicación</span><span id="l2">2. Validación</span><span id="l3">3. Apertura</span></div>
+  <main id="main" aria-live="polite">
+    <div class="card"><p class="muted">Conectando con el acceso de forma segura…</p></div>
+  </main>
+  <div class="foot">🔒 Cifrado de punta a punta · Sistemas VB Seguridad Integral</div>
+</div>
+<div class="res" id="res" role="alertdialog" aria-live="assertive"><div class="big" id="resIc"></div><h2 id="resT"></h2><p id="resP"></p><div class="acts" id="resA"></div></div>
+
+<script>
+'use strict';
+/*@@QR_BEGIN*/
+/* SVB-QR: codificador QR minimalista (modo byte, corrección M, versiones 1–20). Sin dependencias.
+   Esta misma función está embebida en index.html (bloque "QR ENCODER"); tests/qr.test.py verifica que decodifique. */
+function qrEncode(text) {
+  const data = Array.from(new TextEncoder().encode(text));
+  // [total codewords, ec por bloque, [[nBloques, dataPorBloque], ...]] — nivel M
+  const T = [null, [26, 10, [[1, 16]]], [44, 16, [[1, 28]]], [70, 26, [[1, 44]]], [100, 18, [[2, 32]]], [134, 24, [[2, 43]]],
+    [172, 16, [[4, 27]]], [196, 18, [[4, 31]]], [242, 22, [[2, 38], [2, 39]]], [292, 22, [[3, 36], [2, 37]]], [346, 26, [[4, 43], [1, 44]]],
+    [404, 30, [[1, 50], [4, 51]]], [466, 22, [[6, 36], [2, 37]]], [532, 22, [[8, 37], [1, 38]]], [581, 24, [[4, 40], [5, 41]]], [655, 24, [[5, 41], [5, 42]]],
+    [733, 28, [[7, 45], [3, 46]]], [815, 28, [[10, 46], [1, 47]]], [901, 26, [[9, 43], [4, 44]]], [991, 26, [[3, 44], [11, 45]]], [1085, 26, [[3, 41], [13, 42]]]];
+  const ALIGN = [null, [], [6, 18], [6, 22], [6, 26], [6, 30], [6, 34], [6, 22, 38], [6, 24, 42], [6, 26, 46], [6, 28, 50],
+    [6, 30, 54], [6, 32, 58], [6, 34, 62], [6, 26, 46, 66], [6, 26, 48, 70], [6, 26, 50, 74], [6, 30, 54, 78], [6, 30, 56, 82], [6, 30, 58, 86], [6, 34, 62, 90]];
+  let ver = 0;
+  for (let v = 1; v <= 20; v++) {
+    const cap = T[v][2].reduce((s, [n, d]) => s + n * d, 0);
+    if (4 + (v < 10 ? 8 : 16) + data.length * 8 <= cap * 8) { ver = v; break; }
+  }
+  if (!ver) throw new Error('Texto demasiado largo para QR');
+  const [, ecLen, groups] = T[ver];
+  const dataCap = groups.reduce((s, [n, d]) => s + n * d, 0);
+  // Flujo de bits
+  const bits = [];
+  const put = (val, len) => { for (let i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1); };
+  put(4, 4); put(data.length, ver < 10 ? 8 : 16); data.forEach((b) => put(b, 8));
+  put(0, Math.min(4, dataCap * 8 - bits.length));
+  while (bits.length % 8) bits.push(0);
+  const cw = [];
+  for (let i = 0; i < bits.length; i += 8) cw.push(parseInt(bits.slice(i, i + 8).join(''), 2));
+  for (let p = 0; cw.length < dataCap; p++) cw.push(p % 2 ? 0x11 : 0xec);
+  // Reed-Solomon GF(256)
+  const EXP = new Array(512), LOG = new Array(256);
+  for (let i = 0, x = 1; i < 255; i++) { EXP[i] = x; LOG[x] = i; x <<= 1; if (x & 256) x ^= 0x11d; }
+  for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+  const mul = (a, b) => (a && b ? EXP[LOG[a] + LOG[b]] : 0);
+  let gen = [1];
+  for (let i = 0; i < ecLen; i++) {
+    const g = new Array(gen.length + 1).fill(0);
+    gen.forEach((c, j) => { g[j] ^= c; g[j + 1] ^= mul(c, EXP[i]); });
+    gen = g;
+  }
+  const rs = (blk) => {
+    const r = new Array(ecLen).fill(0);
+    blk.forEach((b) => {
+      const f = b ^ r.shift(); r.push(0);
+      for (let j = 0; j < ecLen; j++) r[j] ^= mul(gen[j + 1], f);
+    });
+    return r;
+  };
+  const blocks = []; let off = 0;
+  groups.forEach(([n, d]) => { for (let i = 0; i < n; i++) { const b = cw.slice(off, off + d); off += d; blocks.push({ d: b, e: rs(b) }); } });
+  const final = [];
+  const maxD = Math.max(...blocks.map((b) => b.d.length));
+  for (let i = 0; i < maxD; i++) blocks.forEach((b) => { if (i < b.d.length) final.push(b.d[i]); });
+  for (let i = 0; i < ecLen; i++) blocks.forEach((b) => final.push(b.e[i]));
+  // Matriz
+  const N = ver * 4 + 17;
+  const M = Array.from({ length: N }, () => new Array(N).fill(null));
+  const fn = Array.from({ length: N }, () => new Array(N).fill(false));
+  const set = (r, c, v) => { M[r][c] = v ? 1 : 0; fn[r][c] = true; };
+  const finder = (r0, c0) => {
+    for (let r = -1; r <= 7; r++) for (let c = -1; c <= 7; c++) {
+      const rr = r0 + r, cc = c0 + c;
+      if (rr < 0 || cc < 0 || rr >= N || cc >= N) continue;
+      const on = r >= 0 && r <= 6 && c >= 0 && c <= 6 && (r === 0 || r === 6 || c === 0 || c === 6 || (r >= 2 && r <= 4 && c >= 2 && c <= 4));
+      set(rr, cc, on);
+    }
+  };
+  finder(0, 0); finder(0, N - 7); finder(N - 7, 0);
+  for (let i = 8; i < N - 8; i++) { set(6, i, i % 2 === 0); set(i, 6, i % 2 === 0); }
+  const al = ALIGN[ver];
+  const last = al.length - 1;
+  al.forEach((r, i) => al.forEach((c, j) => {
+    if ((i === 0 && j === 0) || (i === 0 && j === last) || (i === last && j === 0)) return;
+    for (let dr = -2; dr <= 2; dr++) for (let dc = -2; dc <= 2; dc++) set(r + dr, c + dc, Math.max(Math.abs(dr), Math.abs(dc)) !== 1);
+  }));
+  set(N - 8, 8, 1); // módulo oscuro
+  // Reservar formato / versión
+  for (let i = 0; i < 9; i++) { if (!fn[8][i]) set(8, i, 0); if (!fn[i][8]) set(i, 8, 0); }
+  for (let i = 0; i < 8; i++) { set(8, N - 1 - i, 0); set(N - 1 - i, 8, 0); }
+  if (ver >= 7) for (let i = 0; i < 6; i++) for (let j = 0; j < 3; j++) { set(i, N - 11 + j, 0); set(N - 11 + j, i, 0); }
+  // Datos en zigzag
+  const dbits = [];
+  final.forEach((b) => { for (let i = 7; i >= 0; i--) dbits.push((b >>> i) & 1); });
+  let k = 0, up = true;
+  for (let c = N - 1; c > 0; c -= 2) {
+    if (c === 6) c--;
+    for (let i = 0; i < N; i++) {
+      const r = up ? N - 1 - i : i;
+      for (let d = 0; d < 2; d++) {
+        const cc = c - d;
+        if (!fn[r][cc]) { M[r][cc] = k < dbits.length ? dbits[k] : 0; k++; }
+      }
+    }
+    up = !up;
+  }
+  const MASKS = [(r, c) => (r + c) % 2 === 0, (r) => r % 2 === 0, (r, c) => c % 3 === 0, (r, c) => (r + c) % 3 === 0,
+    (r, c) => (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0, (r, c) => ((r * c) % 2) + ((r * c) % 3) === 0,
+    (r, c) => (((r * c) % 2) + ((r * c) % 3)) % 2 === 0, (r, c) => (((r + c) % 2) + ((r * c) % 3)) % 2 === 0];
+  const bch = (val, poly, polyBits) => {
+    let v = val << (polyBits - 1);
+    for (let i = 31; i >= polyBits - 1; i--) if ((v >>> i) & 1) v ^= poly << (i - (polyBits - 1));
+    return v;
+  };
+  const drawFormat = (G, mask) => {
+    const data5 = (0 << 3) | mask; // M = 00
+    const f = ((data5 << 10) | bch(data5, 0x537, 11)) ^ 0x5412;
+    const bit = (i) => (f >>> i) & 1;
+    for (let i = 0; i <= 5; i++) G[i][8] = bit(i);
+    G[7][8] = bit(6); G[8][8] = bit(7); G[8][7] = bit(8);
+    for (let i = 9; i < 15; i++) G[8][14 - i] = bit(i);
+    for (let i = 0; i < 8; i++) G[8][N - 1 - i] = bit(i);
+    for (let i = 8; i < 15; i++) G[N - 15 + i][8] = bit(i);
+    G[N - 8][8] = 1;
+    if (ver >= 7) {
+      const vbits = (ver << 12) | bch(ver, 0x1f25, 13);
+      for (let i = 0; i < 18; i++) {
+        const b = (vbits >>> i) & 1, a = Math.floor(i / 3), c = N - 11 + (i % 3);
+        G[a][c] = b; G[c][a] = b;
+      }
+    }
+  };
+  const penalty = (G) => {
+    let p = 0;
+    for (let pass = 0; pass < 2; pass++) for (let i = 0; i < N; i++) {
+      let run = 1;
+      for (let j = 1; j < N; j++) {
+        const a = pass ? G[j][i] : G[i][j], b = pass ? G[j - 1][i] : G[i][j - 1];
+        if (a === b) { run++; if (j === N - 1 && run >= 5) p += run - 2; } else { if (run >= 5) p += run - 2; run = 1; }
+      }
+    }
+    for (let i = 0; i < N - 1; i++) for (let j = 0; j < N - 1; j++) { const s = G[i][j] + G[i + 1][j] + G[i][j + 1] + G[i + 1][j + 1]; if (s === 0 || s === 4) p += 3; }
+    const pat = [1, 0, 1, 1, 1, 0, 1, 0, 0, 0, 0], pat2 = [0, 0, 0, 0, 1, 0, 1, 1, 1, 0, 1];
+    for (let i = 0; i < N; i++) for (let j = 0; j <= N - 11; j++) {
+      let h1 = true, h2 = true, v1 = true, v2 = true;
+      for (let q = 0; q < 11; q++) { if (G[i][j + q] !== pat[q]) h1 = false; if (G[i][j + q] !== pat2[q]) h2 = false; if (G[j + q][i] !== pat[q]) v1 = false; if (G[j + q][i] !== pat2[q]) v2 = false; }
+      p += 40 * (h1 + h2 + v1 + v2);
+    }
+    let dark = 0; G.forEach((row) => row.forEach((v) => { dark += v; }));
+    p += Math.floor(Math.abs((dark * 100) / (N * N) - 50) / 5) * 10;
+    return p;
+  };
+  let best = null, bestP = Infinity;
+  for (let m = 0; m < 8; m++) {
+    const G = M.map((row, r) => row.map((v, c) => (fn[r][c] ? v : v ^ (MASKS[m](r, c) ? 1 : 0))));
+    drawFormat(G, m);
+    const p = penalty(G);
+    if (p < bestP) { bestP = p; best = G; }
+  }
+  return { size: N, modules: best, version: ver };
+}
+/*@@QR_END*/
+const q = new URLSearchParams(location.search);
+const S = { topic: q.get('s') || '', key: q.get('k') || '', point: q.get('p') || '', host: (q.get('h') || 'https://ntfy.sh').replace(/\/$/, ''), invite: q.get('i') || '', info: null };
+const $ = (s) => document.querySelector(s);
+const esc = (x) => String(x == null ? '' : x).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const b64u = { enc: (b) => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''), dec: (s) => { s = String(s).replace(/-/g, '+').replace(/_/g, '/'); s += '='.repeat((4 - (s.length % 4)) % 4); return Uint8Array.from(atob(s), (c) => c.charCodeAt(0)); } };
+const LS = (k) => `svbacc:${S.topic.slice(-12)}:${k}`;
+const store = { get: (k) => { try { return JSON.parse(localStorage.getItem(LS(k)) || 'null'); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(LS(k), JSON.stringify(v)); } catch { /* privado */ } }, del: (k) => { try { localStorage.removeItem(LS(k)); } catch { /* privado */ } } };
+const money = (n) => '$' + Math.round(n || 0).toLocaleString('es-AR');
+const vib = (p) => { try { navigator.vibrate && navigator.vibrate(p); } catch { /* sin vibración */ } };
+if (q.get('n')) $('#biz').textContent = q.get('n');
+if (q.get('l') && /^https:\/\//.test(q.get('l'))) $('#logo').src = q.get('l');
+if (store.get('sun')) document.body.classList.add('sun');
+$('#sun').onclick = () => { const on = document.body.classList.toggle('sun'); store.set('sun', on); };
+
+/* ═════════ canal cifrado (ECDH P-256 + HKDF + AES-GCM) ═════════ */
+const CH = { key: null, eph: '', session: '', es: null, pending: new Map(), handlers: {} };
+async function connect() {
+  if (!/^[\w-]{16,64}$/.test(S.topic) || !S.key) throw new Error('Código QR incompleto. Volvé a escanearlo.');
+  const kp = await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits']);
+  const srv = await crypto.subtle.importKey('raw', b64u.dec(S.key), { name: 'ECDH', namedCurve: 'P-256' }, false, []);
+  const bits = await crypto.subtle.deriveBits({ name: 'ECDH', public: srv }, kp.privateKey, 256);
+  const hk = await crypto.subtle.importKey('raw', bits, 'HKDF', false, ['deriveKey']);
+  const enc = new TextEncoder();
+  CH.key = await crypto.subtle.deriveKey({ name: 'HKDF', hash: 'SHA-256', salt: enc.encode(S.topic), info: enc.encode('svb-acceso-v1') }, hk, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+  CH.eph = b64u.enc(await crypto.subtle.exportKey('raw', kp.publicKey));
+  CH.session = b64u.enc(crypto.getRandomValues(new Uint8Array(12)));
+  CH.es = new EventSource(`${S.host}/${encodeURIComponent(S.topic + '-' + CH.session)}/sse?since=${Math.floor(Date.now() / 1000) - 5}`);
+  CH.es.onmessage = async (ev) => {
+    try {
+      const p = JSON.parse(JSON.parse(ev.data).message);
+      const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64u.dec(p.n), additionalData: enc.encode('svb1|res|' + CH.session) }, CH.key, b64u.dec(p.c));
+      const o = JSON.parse(new TextDecoder().decode(pt));
+      const w = CH.pending.get(o.re);
+      if (w) { CH.pending.delete(o.re); clearTimeout(w.t); w.res(o); } else if (CH.handlers[o.op]) CH.handlers[o.op](o);
+    } catch { /* ajeno o alterado */ }
+  };
+  await new Promise((r) => { CH.es.onopen = r; setTimeout(r, 2500); });
+}
+async function call(op, data = {}, timeout = 15000) {
+  const ts = Date.now() + (CH.pending.size ? CH.pending.size : 0);
+  const n = crypto.getRandomValues(new Uint8Array(12));
+  const enc = new TextEncoder();
+  const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv: n, additionalData: enc.encode('svb1|req|' + CH.session) }, CH.key, enc.encode(JSON.stringify({ op, ts, p: S.point, ...data })));
+  const wait = new Promise((res, rej) => { CH.pending.set(ts, { res, t: setTimeout(() => { CH.pending.delete(ts); rej(new Error('El local no respondió. Revisá tu conexión e intentá de nuevo.')); }, timeout) }); });
+  const r = await fetch(`${S.host}/${encodeURIComponent(S.topic)}`, { method: 'POST', body: JSON.stringify({ v: 1, r: CH.session, e: CH.eph, n: b64u.enc(n), c: b64u.enc(ct) }) });
+  if (!r.ok) { CH.pending.delete(ts); throw new Error('Sin conexión. Revisá los datos móviles.'); }
+  return wait;
+}
+
+/* ═════════ pasos y resultado ═════════ */
+function step(n) { [1, 2, 3].forEach((i) => { $('#s' + i).classList.toggle('on', i <= n); $('#l' + i).classList.toggle('on', i === n); }); }
+function result(kind, title, text, actions = []) {
+  const r = $('#res'); r.className = 'res show ' + kind;
+  const ic = $('#resIc');
+  if (kind === 'ok') { ic.className = ''; ic.innerHTML = S.info && S.info.point.type === 'VEHICULAR' ? '<div class="gate"><div class="post"></div><div class="arm"></div></div>' : '<div class="door"><i></i></div>'; ic.style.color = 'var(--ok)'; vib([60, 40, 120]); step(3); }
+  else { ic.className = 'big'; ic.style.color = ''; ic.textContent = kind === 'wait' ? '' : kind === 'warn' ? '!' : '✕'; if (kind !== 'wait') vib([200, 80, 200]); }
+  $('#resT').textContent = title; $('#resP').textContent = text || '';
+  const box = $('#resA'); box.innerHTML = '';
+  actions.concat(kind === 'wait' ? [] : [{ label: 'Volver', ghost: true, fn: closeResult }]).forEach((a) => {
+    const b = document.createElement(a.href ? 'a' : 'button'); b.className = 'btn ' + (a.ghost ? 'ghost' : 'primary'); b.textContent = a.label;
+    if (a.href) { b.href = a.href; b.target = '_blank'; b.rel = 'noopener'; } else b.onclick = a.fn;
+    box.appendChild(b);
+  });
+  if (kind === 'ok') setTimeout(closeResult, 6000);
+}
+function closeResult() { $('#res').className = 'res'; step(0); render(); }
+function wait(title, text) { result('wait', title, text); }
+function actionFor(a) {
+  if (!a) return [];
+  const wa = S.info && S.info.whatsapp;
+  if (a.kind === 'ring' && S.info && S.info.ring) return [{ label: a.label || 'Llamar al encargado', fn: () => { closeResult(); ringFlow(); } }];
+  if (a.kind === 'renew' || a.kind === 'call') return wa ? [{ label: a.label, href: `https://wa.me/${wa}?text=${encodeURIComponent(`Hola, quiero ${a.kind === 'renew' ? 'renovar mi cuota/abono' : 'consultar por mi acceso'} en ${S.info.biz}.`)}` }] : [];
+  if (a.kind === 'geo') return [{ label: a.label || 'Reintentar', fn: () => { closeResult(); authFlow(); } }];
+  if (a.kind === 'pay') return [{ label: 'Pagar estadía', fn: () => { closeResult(); payFlow(); } }];
+  if (a.kind === 'auth') return [{ label: a.label, fn: () => { closeResult(); authFlow(); } }];
+  return [];
+}
+
+/* ═════════ ubicación ═════════ */
+function where() {
+  if (!S.info || !S.info.point.geo) return Promise.resolve(null);
+  step(1);
+  return new Promise((res) => {
+    if (!navigator.geolocation) return res(null);
+    navigator.geolocation.getCurrentPosition((p) => res({ lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy }), () => res(null), { enableHighAccuracy: true, timeout: 9000, maximumAge: 0 });
+  });
+}
+
+/* ═════════ huella (passkeys) ═════════ */
+const pkOK = () => !!(window.PublicKeyCredential && navigator.credentials && window.isSecureContext);
+async function enrollFlow(code) {
+  if (!pkOK()) return result('bad', 'Tu celular no es compatible', 'Necesitás un celular con huella o reconocimiento facial y un navegador actualizado (Chrome, Safari).');
+  try {
+    wait('Preparando tu acceso…', 'Un momento');
+    const c = await call('challenge', { purpose: 'enroll' });
+    if (!c.ok) return result('bad', 'No se pudo activar', c.reason);
+    const inv = (S.info && S.info.invite && !S.info.invite.invalid) ? S.info.invite : { name: 'Mi acceso' };
+    $('#res').className = 'res';
+    const cred = await navigator.credentials.create({ publicKey: {
+      challenge: b64u.dec(c.challenge), rp: { id: location.hostname, name: S.info.biz },
+      user: { id: crypto.getRandomValues(new Uint8Array(16)), name: `${inv.name} · ${S.info.biz}`, displayName: inv.name },
+      pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
+      authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'preferred' },
+      timeout: 60000, attestation: 'none',
+    } });
+    if (!cred.response.getPublicKey) return result('bad', 'Navegador no compatible', 'Actualizá Chrome o Safari e intentá de nuevo.');
+    wait('Vinculando tu celular…', 'Un momento');
+    const r = await call('enroll', { i: code, device: deviceName(), cred: { id: cred.id, pub: b64u.enc(cred.response.getPublicKey()), alg: cred.response.getPublicKeyAlgorithm(), clientDataJSON: b64u.enc(cred.response.clientDataJSON), authenticatorData: b64u.enc(cred.response.getAuthenticatorData()) } });
+    if (!r.ok) return result('bad', 'No se pudo activar', r.reason);
+    store.set('cred', { id: cred.id, name: r.name, role: r.role, ts: Date.now() });
+    S.invite = ''; history.replaceState(null, '', location.pathname + location.search.replace(/([?&])i=[^&]*&?/, '$1').replace(/[?&]$/, ''));
+    result('ok', `¡Listo, ${r.name}!`, 'Tu celular quedó vinculado. La próxima vez entrás con tu huella o tu cara, en un toque.', [{ label: 'Entrar ahora', fn: () => { closeResult(); authFlow(); } }]);
+  } catch (e) {
+    if (e && e.name === 'NotAllowedError') return result('warn', 'Cancelado', 'No se completó la huella. Podés intentarlo de nuevo.');
+    result('bad', 'No se pudo activar', e.message || String(e));
+  }
+}
+function deviceName() { const u = navigator.userAgent; return /iPhone/.test(u) ? 'iPhone' : /iPad/.test(u) ? 'iPad' : /Android/.test(u) ? (u.match(/Android[^;]*;\s*([^;)]+)/) || [, 'Android'])[1].trim().slice(0, 30) : 'Navegador'; }
+async function authFlow() {
+  const c0 = store.get('cred');
+  if (!c0) return render();
+  if (!pkOK()) return result('bad', 'Huella no disponible', 'Abrí este enlace en el navegador del celular donde vinculaste tu acceso.');
+  try {
+    const geo = await where();
+    if (S.info.point.geo && !geo) return result('warn', 'Necesitamos tu ubicación', 'Activá la ubicación del celular: solo se usa para confirmar que estás en el acceso.', [{ label: 'Reintentar', fn: () => { closeResult(); authFlow(); } }]);
+    step(2);
+    const c = await call('challenge', { purpose: 'auth' });
+    if (!c.ok) return result('bad', 'No disponible', c.reason);
+    const a = await navigator.credentials.get({ publicKey: { challenge: b64u.dec(c.challenge), rpId: location.hostname, allowCredentials: [{ type: 'public-key', id: b64u.dec(c0.id), transports: ['internal', 'hybrid'] }], userVerification: 'required', timeout: 30000 } });
+    wait('Abriendo…', S.info.point.name);
+    const r = await call('auth', { geo, assertion: { id: a.id, clientDataJSON: b64u.enc(a.response.clientDataJSON), authenticatorData: b64u.enc(a.response.authenticatorData), signature: b64u.enc(a.response.signature) } });
+    if (r.unlink) { store.del('cred'); return result('bad', 'Celular no vinculado', r.reason, actionFor(r.action)); }
+    if (!r.ok) return result(r.action && (r.action.kind === 'renew' || r.action.kind === 'geo') ? 'warn' : 'bad', r.name ? `${r.name}, no podés pasar` : 'Acceso denegado', r.reason, actionFor(r.action));
+    result('ok', r.message, r.dir === 'out' ? '¡Que tengas un buen día!' : (r.until ? `Cuota/abono al día hasta el ${r.until.split('-').reverse().join('/')}` : S.info.point.name));
+  } catch (e) {
+    if (e && e.name === 'NotAllowedError') return result('warn', 'Cancelado', 'No se completó la validación.');
+    result('bad', 'No se pudo abrir', e.message || String(e), S.info && S.info.ring ? [{ label: 'Llamar al encargado', fn: () => { closeResult(); ringFlow(); } }] : []);
+  }
+}
+
+/* ═════════ timbre ═════════ */
+let ringReason = '';
+function ringFlow() {
+  $('#main').innerHTML = `<div class="card"><b style="color:var(--hi);font-size:20px">Llamar al encargado</b><p class="muted">Avisamos al local con la imagen de la cámara de la puerta y te respondemos en esta pantalla.</p>
+    <div class="chips" id="rch"><button class="chip" data-m="Cliente">Soy cliente</button><button class="chip" data-m="Delivery / pedido">Delivery</button><button class="chip" data-m="Proveedor">Proveedor</button><button class="chip" data-m="Consulta">Consulta</button></div>
+    <label class="f" style="margin-top:14px">Tu nombre (opcional)<input class="in txt" id="rname" maxlength="40" autocomplete="given-name"></label></div>
+    <div class="acts"><button class="btn primary" id="rgo">🔔 Tocar timbre</button>${S.info.video ? `<a class="btn" href="${esc(S.info.video)}" rel="noopener">📹 Videollamada con el encargado</a>` : ''}<button class="btn ghost" id="rback">Volver</button></div>`;
+  $('#rch').onclick = (e) => { const c = e.target.closest('.chip'); if (!c) return; const on = !c.classList.contains('on'); document.querySelectorAll('.chip').forEach((x) => x.classList.remove('on')); if (on) c.classList.add('on'); ringReason = on ? c.dataset.m : ''; };
+  $('#rback').onclick = render;
+  $('#rgo').onclick = async () => {
+    try {
+      wait('Llamando…', 'Avisando al local');
+      const r = await call('ring', { name: $('#rname').value.trim(), msg: ringReason });
+      if (!r.ok) return result('warn', 'No se pudo llamar', r.reason);
+      result('wait', 'Timbre enviado ✓', 'Esperá la respuesta en esta pantalla…');
+      CH.handlers['ring-reply'] = (o) => { if (o.id !== r.id) return; CH.handlers['ring-reply'] = null; vib([120, 80, 120]); result(o.code === 'cerrado' ? 'warn' : 'ok', o.text, new Date().toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' })); };
+      setTimeout(() => { if (CH.handlers['ring-reply']) { CH.handlers['ring-reply'] = null; result('warn', 'Sin respuesta todavía', 'Podés volver a llamar.', [{ label: 'Llamar de nuevo', fn: () => { closeResult(); ringFlow(); } }]); } }, 120000);
+    } catch (e) { result('bad', 'No se pudo llamar', e.message); }
+  };
+}
+
+/* ═════════ estacionamiento ═════════ */
+function fee(minutes, t) {
+  if (minutes <= (t.freeMin || 0)) return 0;
+  const one = (m) => { if (m <= 0) return 0; let a = t.firstPrice || 0; if (m > t.firstMin) a += Math.ceil((m - t.firstMin) / Math.max(1, t.stepMin)) * (t.stepPrice || 0); return t.dayMax ? Math.min(a, t.dayMax) : a; };
+  if (!t.dayMax) return one(minutes);
+  return Math.floor(minutes / 1440) * t.dayMax + one(minutes % 1440);
+}
+const myTicket = () => store.get('ticket');
+function ticketHtml(tk, tariff) {
+  const paid = tk.status === 'PAID'; const exited = tk.status === 'EXITED';
+  return `<div class="ticket"><div class="top"><div><div class="plate">${esc(tk.plateFmt || tk.plate)}</div><div class="id">TICKET ${esc(tk.id)} · INGRESO ${new Date(tk.entryAt).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' })}</div></div>
+    <span class="st ${exited ? '' : paid ? 'paid' : 'due'}">${exited ? 'CERRADO' : paid ? 'PAGADO' : 'EN CURSO'}</span></div>
+    <div class="cut"></div>
+    <div class="mid"><div><small>Tiempo</small><b id="tkT">--:--</b></div><div><small>${paid ? 'Pagado' : 'A pagar'}</small><b id="tkA">${money(paid ? tk.paidAmount : tk.amount)}</b></div></div>
+    ${paid && tk.exitUntil && !exited ? `<p class="muted" style="padding:0 18px">Salí antes de las <b style="color:var(--hi)">${new Date(tk.exitUntil).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' })}</b> sin recargo.</p>` : ''}
+    <div class="qr"><canvas id="tkQR" width="360" height="360" aria-label="Código del ticket"></canvas></div></div>`;
+}
+let tkTimer = null;
+function liveTicket(tk, tariff) {
+  clearInterval(tkTimer);
+  const paint = () => {
+    const end = tk.exitAt ? Date.parse(tk.exitAt) : Date.now();
+    const mins = Math.max(0, Math.floor((end - Date.parse(tk.entryAt)) / 60000));
+    const t = $('#tkT'); if (!t) return clearInterval(tkTimer);
+    t.textContent = `${String(Math.floor(mins / 60)).padStart(2, '0')}:${String(mins % 60).padStart(2, '0')}`;
+    if (tk.status === 'ACTIVE' && tariff) $('#tkA').textContent = money(fee(Math.ceil((end - Date.parse(tk.entryAt)) / 60000), tariff));
+  };
+  paint(); tkTimer = setInterval(paint, 1000);
+  const cv = $('#tkQR');
+  if (cv && typeof qrEncode === 'function') {
+    const qq = qrEncode(`SVBT|${tk.id}`); const g = cv.getContext('2d'); const sc = Math.floor(cv.width / (qq.size + 8)); const off = Math.floor((cv.width - sc * qq.size) / 2);
+    g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height); g.fillStyle = '#000';
+    qq.modules.forEach((row, r) => row.forEach((v, c) => { if (v) g.fillRect(off + c * sc, off + r * sc, sc, sc); }));
+  }
+}
+async function ticketIn() {
+  const plate = $('#plate').value.trim();
+  if (!/^[A-Za-z0-9 -]{5,10}$/.test(plate)) return result('warn', 'Revisá la patente', 'Ejemplos: AB 123 CD o ABC 123.');
+  try {
+    const geo = await where();
+    if (S.info.point.geo && !geo) return result('warn', 'Necesitamos tu ubicación', 'Activá la ubicación: confirma que estás en la entrada.', [{ label: 'Reintentar', fn: () => { closeResult(); ticketIn(); } }]);
+    step(2); wait('Emitiendo ticket…', plate.toUpperCase());
+    const r = await call('ticket.in', { plate, geo });
+    if (!r.ok) return result('warn', 'No se pudo ingresar', r.reason, actionFor(r.action));
+    store.set('ticket', { id: r.ticket.id, token: r.ticket.token, plate: r.ticket.plate, entryAt: r.ticket.entryAt });
+    S.tariff = r.tariff;
+    result('ok', r.message || 'Barrera abierta', `Ticket ${r.ticket.id} guardado en este celular. Mostralo al salir.`);
+  } catch (e) { result('bad', 'No se pudo ingresar', e.message); }
+}
+async function refreshTicket() {
+  const mt = myTicket(); if (!mt) return null;
+  try {
+    const r = await call('ticket.get', { id: mt.id, token: mt.token }, 10000);
+    if (r.lost) { store.del('ticket'); return null; }
+    if (r.ok) { S.tariff = r.tariff; S.payOnline = r.payOnline; if (r.ticket.status === 'EXITED' && Date.now() - Date.parse(r.ticket.exitAt) > 3600e3) { store.del('ticket'); return null; } }
+    return r.ok ? r.ticket : null;
+  } catch { return null; }
+}
+async function payFlow() {
+  const mt = myTicket(); if (!mt) return;
+  try {
+    wait('Preparando el pago…', '');
+    const r = await call('ticket.pay', { id: mt.id, token: mt.token });
+    if (r.payUrl) {
+      result('warn', `A pagar: ${money(r.ticket.due)}`, r.manual ? 'Pagá el monto exacto con el link y mostrá el comprobante en la salida.' : 'Pagá con Mercado Pago. Al aprobarse el pago, la salida se habilita sola.', [{ label: 'Pagar ahora', href: r.payUrl }, { label: 'Ya pagué: salir', fn: () => { closeResult(); exitFlow(); } }]);
+    } else result(r.ticket && r.ticket.due === 0 ? 'ok' : 'warn', r.ticket && r.ticket.due === 0 ? 'No tenés saldo pendiente' : `A pagar: ${money(r.ticket && r.ticket.due)}`, r.message || r.reason || 'Pagá en la cabina mostrando este ticket.');
+  } catch (e) { result('bad', 'No se pudo preparar el pago', e.message); }
+}
+async function exitFlow() {
+  const mt = myTicket(); if (!mt) return;
+  try {
+    const geo = await where();
+    step(2); wait('Verificando tu ticket…', '');
+    const r = await call('ticket.out', { id: mt.id, token: mt.token, geo });
+    if (!r.ok) return result('warn', 'Todavía no podés salir', r.reason, actionFor(r.action));
+    store.set('ticket', { ...mt, exited: true });
+    result('ok', r.message || '¡Buen viaje!', `Pagado: ${money(r.ticket.paidAmount)}`);
+    setTimeout(() => store.del('ticket'), 7000);
+  } catch (e) { result('bad', 'No se pudo salir', e.message, S.info.ring ? [{ label: 'Llamar a la cabina', fn: () => { closeResult(); ringFlow(); } }] : []); }
+}
+async function share(tk) {
+  const text = `Ticket ${tk.id} · ${tk.plateFmt || tk.plate} · ingreso ${new Date(tk.entryAt).toLocaleString('es-AR')} · ${S.info.biz}`;
+  try { if (navigator.share) await navigator.share({ title: 'Comprobante de estacionamiento', text }); else { await navigator.clipboard.writeText(text); result('ok', 'Copiado', text); } } catch { /* cancelado */ }
+}
+
+/* ═════════ pantalla principal ═════════ */
+async function render() {
+  const I = S.info; if (!I) return;
+  const P = I.point; const cred = store.get('cred');
+  const veh = P.type === 'VEHICULAR'; const park = !!I.parking;
+  const icon = veh ? (P.dir === 'EXIT' ? '🚗⬅' : '🚗') : (P.dir === 'EXIT' ? '🚶⬅' : '🚪');
+  let html = `<div class="card point"><div class="ic">${icon}</div><div><b>${esc(P.name)}</b><small>${esc({ ENTRY: 'Ingreso', EXIT: 'Egreso', BIDIRECTIONAL: 'Ingreso y egreso' }[P.dir])}${I.open ? '' : ' · Cerrado ahora'}</small></div></div>`;
+  let acts = '';
+  // ticket de estacionamiento guardado en este celular
+  let tk = park && myTicket() ? await refreshTicket() : null;
+  if (tk) {
+    html += ticketHtml(tk, S.tariff);
+    if (tk.status !== 'EXITED') {
+      if (P.dir !== 'ENTRY') acts += `<button class="btn primary" id="aOut">⬆ Salir · abrir barrera</button>`;
+      if (tk.status === 'ACTIVE' && S.payOnline) acts += `<button class="btn" id="aPay">💳 Pagar estadía</button>`;
+      acts += `<button class="btn" id="aShare">Compartir comprobante</button>`;
+    }
+  } else if (park && P.dir !== 'EXIT') {
+    html += `<div class="card"><b style="color:var(--hi);font-size:18px">Cliente por hora</b>
+      <p class="muted">${I.parking.free > 0 ? `${I.parking.free} lugares libres` : 'Estacionamiento completo'} · ${money(I.parking.tariff.firstPrice)} la primera ${I.parking.tariff.firstMin >= 60 ? (I.parking.tariff.firstMin / 60) + ' h' : I.parking.tariff.firstMin + ' min'}${I.parking.tariff.freeMin ? ` · primeros ${I.parking.tariff.freeMin} min sin cargo` : ''}</p>
+      <label class="f">Patente<input class="in" id="plate" maxlength="10" placeholder="AB 123 CD" autocomplete="off" autocapitalize="characters" inputmode="text"></label>
+      <p class="plate-hint">Se guarda un ticket digital en este celular para salir.</p></div>`;
+    acts += `<button class="btn primary" id="aTk" ${I.parking.free > 0 ? '' : 'disabled'}>🎫 Sacar ticket y entrar</button>`;
+  } else if (park && P.dir === 'EXIT' && !cred) {
+    html += `<div class="card"><p class="muted">Para salir abrí el ticket desde el mismo celular con el que entraste. Si lo perdiste, pedí ayuda en la cabina.</p></div>`;
+  }
+  // personas registradas (socios, personal, residentes, abonados, pacientes)
+  if (I.remote) {
+    if (cred) acts = `<button class="btn primary" id="aAuth">👆 ${veh ? (P.dir === 'EXIT' ? 'Salir' : 'Abrir') : 'Entrar'} con huella${cred.name ? ' · ' + esc(cred.name) : ''}</button>` + acts;
+    else if (S.invite && I.invite && !I.invite.invalid) {
+      html += `<div class="card"><b style="color:var(--hi);font-size:20px">Hola, ${esc(I.invite.name)} 👋</b><p class="muted">Activá tu acceso una sola vez: vinculamos este celular con tu huella o tu cara. No guardamos tu huella: nunca sale de tu celular.</p></div>`;
+      acts = `<button class="btn primary" id="aEnroll">Activar mi acceso</button>` + acts;
+    } else if (S.invite && I.invite && I.invite.invalid) {
+      html += `<div class="card"><p class="muted">⚠️ La invitación venció o ya se usó. Pedí una nueva en el local.</p></div>`;
+    } else if (!park || P.dir === 'EXIT') acts += `<button class="btn" id="aCode">Tengo un código de invitación</button>`;
+  }
+  if (I.ring) acts += `<button class="btn" id="aRing">🔔 Llamar al encargado</button>`;
+  if (!acts) html += `<div class="card"><p class="muted">Este acceso no tiene opciones disponibles desde el celular.</p></div>`;
+  if (!I.open && !tk) html += `<p class="muted">Horario: ${esc(I.hours)}</p>`;
+  $('#main').innerHTML = html + `<div class="acts">${acts}</div>`;
+  const on = (id, fn) => { const b = $('#' + id); if (b) b.onclick = fn; };
+  on('aAuth', authFlow); on('aEnroll', () => enrollFlow(S.invite)); on('aRing', ringFlow); on('aTk', ticketIn); on('aOut', exitFlow); on('aPay', payFlow); on('aShare', () => share(tk));
+  on('aCode', () => {
+    $('#main').innerHTML = `<div class="card"><b style="color:var(--hi);font-size:18px">Código de invitación</b><p class="muted">Te lo da el local por WhatsApp o en recepción (8 letras y números).</p><label class="f">Código<input class="in" id="icode" maxlength="9" autocomplete="one-time-code"></label></div><div class="acts"><button class="btn primary" id="igo">Continuar</button><button class="btn ghost" id="iback">Volver</button></div>`;
+    $('#iback').onclick = render;
+    $('#igo').onclick = async () => { const c = $('#icode').value.trim().toUpperCase(); try { const r = await call('info', { i: c }); if (!r.invite || r.invite.invalid) return result('warn', 'Código no válido', 'Revisalo o pedí uno nuevo en el local.'); S.info = r; S.invite = c; render(); } catch (e) { result('bad', 'Sin conexión', e.message); } };
+  });
+  if (tk) liveTicket(tk, S.tariff);
+  if (tk && tk.status === 'EXITED') setTimeout(() => store.del('ticket'), 5000);
+}
+
+(async () => {
+  try {
+    // ticket emitido en la cabina (enlace con t=id.token)
+    const tq = q.get('t'); if (tq && /^\w{6}\.[\w-]{16,40}$/.test(tq)) { const [id, token] = tq.split('.'); store.set('ticket', { id, token }); }
+    await connect();
+    const info = await call('info', S.invite ? { i: S.invite } : {});
+    if (!info.ok) throw new Error(info.reason || 'Acceso no disponible');
+    S.info = info;
+    $('#biz').textContent = info.biz; $('#rubro').textContent = info.rubro || 'Control de acceso';
+    document.title = `${info.point.name} · ${info.biz}`;
+    step(0); render();
+  } catch (e) {
+    $('#rubro').textContent = 'Sin conexión';
+    $('#main').innerHTML = `<div class="card"><b style="color:var(--hi);font-size:18px">No pudimos conectar con el acceso</b><p class="muted">${esc(e.message)}</p></div><div class="acts"><button class="btn primary" onclick="location.reload()">Reintentar</button></div>`;
+  }
+})();
+</script>
+</body>
+</html>

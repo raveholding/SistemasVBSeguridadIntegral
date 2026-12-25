@@ -29,6 +29,7 @@ const { discover, candidateHosts, portOpen } = require('./lib/discover');
 const { DahuaEvents } = require('./lib/dahua-events');
 const { digestGet, parseKV } = require('./lib/dahua');
 const { NtfyListener, publish, REPLIES, fetchVisitorPhoto } = require('./lib/doorbell');
+const { installAccessControl } = require('./lib/access-service');
 const SCHEMA = require('./lib/settings-schema');
 const { parseRecipients, sendWhatsApp, sendPush } = require('./lib/notifiers');
 const { AccessStore, BIO_ROLES } = require('./lib/access');
@@ -41,7 +42,7 @@ const { AnalyticsEngine, fromDahua, fromFrigate, fromApi } = require('./lib/anal
 const { DeviceStore } = require('./lib/devices');
 const { OnvifDevice, ptzVector } = require('./lib/onvif-client');
 
-const VERSION = '2.3.0';
+const VERSION = '2.4.0';
 const PRODUCT = 'Sistemas VB Seguridad Integral';
 const DEVELOPER = { name: 'Vincular Business · Sistema VB', whatsapp: '+54 9 387 448-4132', email: 'vincularbusiness@gmail.com', web: 'https://wa.me/5493874484132' };
 
@@ -54,7 +55,7 @@ const MIME = {
   '.ino': 'text/plain; charset=utf-8', '.bin': 'application/octet-stream', '.md': 'text/plain; charset=utf-8', '.txt': 'text/plain; charset=utf-8',
 };
 // Solo esto se publica por HTTP. Nunca .env, data/, server/.
-const PUBLIC_FILES = new Set(['/index.html', '/manifest.webmanifest', '/sw.js', '/timbre.html']);
+const PUBLIC_FILES = new Set(['/index.html', '/manifest.webmanifest', '/sw.js', '/timbre.html', '/acceso.html']);
 const PUBLIC_DIRS = ['/assets/', '/firmware/', '/face/'];
 // Endpoints de go2rtc permitidos a través del proxy (no exponer /api/config ni /api/streams: tienen contraseñas).
 const GO2RTC_ALLOWED = [/^\/video-stream\.js$/, /^\/video-rtc\.js$/, /^\/api\/ws$/, /^\/api\/frame\.jpeg$/, /^\/api\/stream\.(mp4|m3u8|mjpeg)$/, /^\/api\/hls\//];
@@ -267,6 +268,13 @@ function createApp(cfg, opts = {}) {
   function startDoorbell() {
     if (bell) { bell.stop(); bell = null; }
     const d = cfg.doorbell;
+    // Las copias viejas apuntaban a SVBSguridad o SeguridadRave (repositorios que ya no existen; GitHub Pages no redirige).
+    // Todo queda en un solo sistema: SistemasVBSeguridadIntegral.
+    if (/raveholding\.github\.io\/(SVBSguridad|SeguridadRave)\//i.test(d.page)) {
+      d.page = d.page.replace(/\/(SVBSguridad|SeguridadRave)\//i, '/SistemasVBSeguridadIntegral/');
+      try { writeEnv({ DOORBELL_PAGE: d.page }); } catch { /* sin permisos */ }
+      log('[portero] dirección de la página pública actualizada a', d.page);
+    }
     if (!d.enabled) return;
     if (!d.topic) {
       d.topic = 'svb-' + crypto.randomBytes(12).toString('hex');
@@ -277,7 +285,7 @@ function createApp(cfg, opts = {}) {
     bell.on('ring', (r) => onRing({ ...r, source: 'qr' }));
     bell.start();
   }
-  async function onRing({ id, name, msg, source, force, video }) {
+  async function onRing({ id, name, msg, source, force, video, secure }) {
     const now = Date.now();
     if (!force && !access.isOpen()) {
       // Fuera de horario: el cliente ve el horario en su celular y no suena el panel.
@@ -294,6 +302,7 @@ function createApp(cfg, opts = {}) {
     lastRing = now;
     id = id || crypto.randomBytes(6).toString('hex');
     const ring = { id, ts: new Date().toISOString(), name, msg, source, answered: null };
+    if (secure) Object.defineProperty(ring, 'secure', { value: secure, enumerable: false }); // sesión cifrada del celular (no se envía al panel)
     // Video portero: el panel recibe la señalización WebRTC por un tema propio de este timbre (no expone el tema principal)
     if (video && source === 'qr' && /^[\w-]{4,40}$/.test(id)) { ring.video = true; ring.rtc = { base: cfg.doorbell.ntfy, sig: `${cfg.doorbell.topic}-v${id}` }; }
     rings.set(id, ring);
@@ -314,7 +323,8 @@ function createApp(cfg, opts = {}) {
     ring.answered = code;
     let relay = null;
     if (code === 'pase') relay = await triggerRelay();
-    if (ring.source === 'qr' && cfg.doorbell.topic) await publish(cfg.doorbell.ntfy, cfg.doorbell.topic + '-r', { type: 'reply', id, code, text: REPLIES[code] }).catch(() => {});
+    if (ring.secure) accSvc.ringReply(ring, code, REPLIES[code]);
+    else if (ring.source === 'qr' && cfg.doorbell.topic) await publish(cfg.doorbell.ntfy, cfg.doorbell.topic + '-r', { type: 'reply', id, code, text: REPLIES[code] }).catch(() => {});
     addEvent({ type: code === 'pase' ? 'DOOR_OPEN' : 'DOORBELL_REPLY', level: code === 'pase' ? 'HIGH' : 'INFO', message: `Respuesta al timbre (${by}): ${REPLIES[code]}` });
     broadcast('ring-reply', { id, code, text: REPLIES[code], by });
     return { ok: true, relay };
@@ -609,6 +619,9 @@ function createApp(cfg, opts = {}) {
       await alertAll(`🚫 ${cfg.businessName}: patente bloqueada ${m.plate} en ${where}${m.entry.note ? `\n📝 ${m.entry.note}` : ''}`, await pic(), { kind: 'alarm' });
       return { result: 'deny', ...m };
     }
+    // Puntos de acceso vehiculares: abonados, residentes, tickets de estacionamiento
+    const ar = ch ? await accSvc.onPlate(det, ch) : null;
+    if (ar && !['manual', 'has-ticket', 'no-ticket', 'low-confidence'].includes(ar.result)) return { ...m, ...ar, access: true };
     if (m.match === 'exact' && m.entry.list === 'allow') {
       const inHours = access.isOpen() || m.entry.always;
       let opened = false;
@@ -1255,6 +1268,7 @@ function createApp(cfg, opts = {}) {
   async function api(req, res, pathname, query) {
     const m = req.method;
     const ip = clientIp(req);
+    if (await accSvc.handleApi(req, res, pathname, query, m)) return; // control de acceso (puntos, tickets, turnos, LPR)
     if (pathname === '/api/v1' || pathname.startsWith('/api/v1/')) return apiV1(req, res, pathname, query);
 
     if (pathname === '/api/health') return send(res, 200, { ok: true, uptime: Math.round((Date.now() - state.startedAt) / 1000) });
@@ -1882,6 +1896,15 @@ function createApp(cfg, opts = {}) {
     up.on('error', kill); socket.on('error', kill);
   });
 
+  // Control de acceso unificado (peatonal + vehicular), ingreso por celular cifrado, estacionamiento
+  const accSvc = installAccessControl({
+    cfg, dataDir, log, access, platform, vault: cfg.secretsEncrypt ? getVault() : null,
+    addEvent: (e) => addEvent(e), broadcast: (t, d) => broadcast(t, d), alertAll: (...a) => alertAll(...a), snapshot: (...a) => snapshot(...a),
+    triggerRelay: (ms) => triggerRelay(ms), getMqtt: () => mq, onRing: (r) => onRing(r), registerFailure: (ip) => registerFailure(ip), lockStatus: (ip) => lockStatus(ip),
+    safeEq: (a, b) => safeEq(a, b), writeEnv: (c) => writeEnv(c), readBody: (r, max) => readBody(r, max), send: (...a) => send(...a), isAdmin: (r) => isAdmin(r),
+    clientIp: (r) => clientIp(r), authV1: (r, sc, q) => authV1(r, sc, q),
+  });
+
   async function start() {
     // Con SECRETS_ENCRYPT=1, lo que el instalador escribió en texto plano en el .env se cifra al arrancar
     if (cfg.secretsEncrypt) { try { const n = migrateEnvSecrets(true); if (n) log(`[cifrado] ${n} secretos del .env cifrados con AES-256-GCM`); } catch (e) { log('[cifrado]', e.message); } }
@@ -1889,6 +1912,7 @@ function createApp(cfg, opts = {}) {
     startGo2rtc();
     startDvrEvents();
     startDoorbell();
+    accSvc.start();
     startPush();
     startTelegramPoll();
     startMqtt();
@@ -1909,13 +1933,14 @@ function createApp(cfg, opts = {}) {
     if (child) child.kill();
     if (dvr) dvr.stop();
     if (bell) bell.stop();
+    accSvc.stop();
     if (pushCtl) pushCtl.stop();
     tgRun++; if (tgCtl) tgCtl.abort();
     sse.forEach((r) => r.end()); sseV1.forEach((r) => r.end());
     await new Promise((r) => server.close(r));
   }
 
-  return { server, start, stop, state, go2rtcYaml, addEvent, readEvents, triggerRelay, notify, access, tickHours, flushRetry, alertAll, retryQ,
+  return { server, start, stop, state, go2rtcYaml, accSvc, addEvent, readEvents, triggerRelay, notify, access, tickHours, flushRetry, alertAll, retryQ,
     platform, engine, webhooks, handleDetection, runScene, setOccupancy, watchdogTick, migrateEnvSecrets, getMqtt: () => mq, openapi };
 }
 

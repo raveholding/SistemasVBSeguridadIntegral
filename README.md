@@ -4,6 +4,8 @@
 
 ![Panel](https://img.shields.io/badge/panel-HTML5%20%7C%20PWA%20%7C%20Electron-000?style=flat-square) ![Cámaras](https://img.shields.io/badge/c%C3%A1maras-Dahua%20%7C%20Hikvision%20%7C%20ONVIF%20%7C%20RTSP-000?style=flat-square) ![Integraciones](https://img.shields.io/badge/integra-API%20v1%20%7C%20MQTT%20%7C%20Home%20Assistant%20%7C%20Webhooks-000?style=flat-square) ![Pruebas](https://img.shields.io/badge/pruebas-240%20OK-000?style=flat-square)
 
+> **Control de acceso unificado (nuevo en 2.4):** [`docs/CONTROL-ACCESO.md`](docs/CONTROL-ACCESO.md) · Instalación del hardware: [`docs/INSTALACION-ACCESOS.md`](docs/INSTALACION-ACCESOS.md)
+>
 > **Revisión de seguridad:** [`docs/SEGURIDAD.md`](docs/SEGURIDAD.md)
 >
 > **Arquitectura técnica completa** (capas, stack, diagramas de flujo, endpoints y estructuras de datos): [`docs/ARQUITECTURA.md`](docs/ARQUITECTURA.md)
@@ -139,6 +141,27 @@ Para reconfigurar: mantener el botón **BOOT** 5 segundos.
 | Relé NA/COM | Cerradura eléctrica 12 V (fuente propia; diodo 1N4007 en paralelo) |
 
 Sin ESP32, la apertura queda **simulada** (se registra pero no acciona nada).
+
+## Control de acceso unificado (peatonal + vehicular) · nuevo en 2.4
+
+Un mismo módulo para **cualquier rubro**: se elige en Admin → **Control de acceso** y se adapta solo.
+
+| Rubro | Quién entra y cómo |
+|---|---|
+| Comercio / local | Personal y proveedores con PIN, NFC o huella; clientes con el timbre |
+| Gimnasio / club | **Socios** con cuota al día y apto físico; espera entre ingresos y antipassback para que no presten el acceso |
+| Consultorio / clínica | **Pacientes** con turno (15 min antes y después) y aviso al profesional |
+| Oficina / empresa / industria | **Personal** por franja horaria con **fichaje automático** (planilla para Excel) |
+| Estacionamiento / cochera | **Abonados** (patente o huella) y **clientes por hora** con ticket digital, tarifa, cobro en caja o Mercado Pago y salida bloqueada hasta pagar |
+| Barrio / edificio | **Residentes** las 24 h (a pie o en auto), visitas con pase y proveedores en horario |
+
+- **Puntos de acceso:** cada puerta, molinete, portón o barrera con su relé en pulso (ESP32 SVB, **Shelly**, **Sonoff/Tasmota** por URL, MQTT), cámara, geocerca y cartel QR / sticker NFC propio.
+- **Desde el celular, sin instalar nada:** el socio o empleado recibe una invitación por WhatsApp, vincula su celular **con su huella o Face ID** una sola vez y después entra en un toque. El cliente por hora escribe su patente y se lleva un **ticket digital** con QR, cronómetro y monto en vivo. Cualquiera puede **llamar al encargado**.
+- **Seguro:** todo lo que viaja entre el celular y el local va **cifrado de punta a punta** (la clave pública del local está en el QR); passkeys verificadas en el servidor con desafíos de 30 s; exige estar en la puerta (geocerca); motivos claros al denegar (*«Tu cuota venció el 10/12»*) con botón de acción.
+- **Panel → pestaña Accesos:** ocupación, tickets con **Cobrar / Liberar**, apertura manual con PIN, quién está adentro, turnos y asistencia del día, registro en vivo.
+- **Lectura de patentes (LPR):** abonados y residentes abren solos; en estacionamientos la lectura emite el ticket y habilita la salida si está pagado.
+
+Detalle técnico, protocolo, API y pruebas: [`docs/CONTROL-ACCESO.md`](docs/CONTROL-ACCESO.md). Esquema PostgreSQL para la versión en la nube: [`docs/sql/control_acceso.sql`](docs/sql/control_acceso.sql).
 
 ## Personas, horario, huella y rostro
 

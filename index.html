@@ -200,6 +200,35 @@ body.prof-pc .key{min-height:52px}
 .flash .ring svg{width:80px;height:80px;stroke-width:1.2}
 .modal{background:var(--p1);border:1px solid var(--b2);border-radius:18px;padding:18px;width:min(380px,92vw)}
 #pinOv{z-index:70}
+/* ── Control de acceso ── */
+.accwrap{flex:1;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:12px;align-content:start;overflow:auto;min-height:0;padding-bottom:10px}
+.acard{background:var(--p1);border:1px solid var(--b1);border-radius:16px;padding:14px 16px}
+.acard h3{margin:0 0 10px;font-size:13px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:8px}
+.acard h3 .spacer{flex:1}
+.occ{display:flex;align-items:baseline;gap:10px}.occ b{font-size:44px;color:var(--white);font-family:var(--mono);font-variant-numeric:tabular-nums}
+.occbar{height:10px;border-radius:5px;background:var(--b1);overflow:hidden;margin:8px 0 4px}.occbar i{display:block;height:100%;background:var(--silver)}
+.tkrow,.lgrow,.ptrow{display:grid;align-items:center;gap:8px;padding:9px 4px;border-bottom:1px solid var(--b1);font-size:14px}
+.tkrow{grid-template-columns:1.2fr .7fr .7fr .8fr auto}
+.tkrow .pl{font-family:var(--mono);color:var(--white);font-size:16px;letter-spacing:1px}
+.tkrow .stt{font-size:11px;padding:3px 8px;border-radius:999px;border:1px solid var(--b2);justify-self:start}
+.tkrow .stt.paid{background:var(--silver);color:#000}
+.lgrow{grid-template-columns:52px 1fr auto;font-size:13px}
+.lgrow .t{font-family:var(--mono);color:var(--muted)}.lgrow .r{font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;border:1px solid var(--b2)}
+.lgrow .r.ok{background:var(--silver);color:#000}.lgrow .r.no{border-color:#777}
+.ptrow{grid-template-columns:1fr auto}
+.accpt{background:var(--p1);border:1px solid var(--b1);border-radius:16px;padding:16px;margin-bottom:12px}
+.accpt .hd{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}.accpt .hd b{color:var(--white);font-size:16px}
+.rubros{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.rubro{border:1px solid var(--b2);border-radius:14px;padding:12px;background:var(--p1);cursor:pointer;text-align:left;color:var(--silver);min-height:96px}
+.rubro b{display:block;color:var(--white);margin-bottom:4px}.rubro small{color:var(--muted);font-size:12px;line-height:1.4}
+.rubro.on{border-color:var(--silver);box-shadow:inset 0 0 0 1px var(--silver)}
+.accx{border-top:1px dashed var(--b2);margin-top:10px;padding-top:10px}
+#accModal{z-index:75}
+#accCfg a,.person a{color:var(--white)}
+#accModal .modal{max-width:440px;width:92vw;text-align:center}
+#accModal canvas{background:#fff;border-radius:10px;margin:10px auto;display:block}
+@media (max-width:900px){.accwrap{grid-template-columns:1fr}.tkrow{grid-template-columns:1fr 1fr;}}
+
 #faceOv,#scanOv{z-index:72}
 .toast{position:fixed;left:50%;top:86px;transform:translateX(-50%) translateY(-20px);opacity:0;transition:.25s;z-index:80;background:var(--white);color:#000;padding:12px 18px;border-radius:12px;font-weight:600;max-width:90vw;pointer-events:none}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
@@ -456,6 +485,7 @@ html{touch-action:manipulation}
       <div class="tabs">
         <button class="tab active" data-view="door"><svg class="i"><use href="#ic-door"/></svg>Puerta</button>
         <button class="tab" data-view="cctv"><svg class="i"><use href="#ic-grid"/></svg>Cámaras</button>
+        <button class="tab" data-view="acc"><svg class="i"><use href="#ic-shield"/></svg>Accesos</button>
         <span class="spacer"></span>
         <button class="tab toggle" id="tgIr"><svg class="i"><use href="#ic-eye"/></svg>IR / Noche</button>
         <button class="tab toggle on" id="tgAi"><svg class="i"><use href="#ic-ai"/></svg>Edge AI</button>
@@ -474,6 +504,10 @@ html{touch-action:manipulation}
             <span class="tag" id="tFace">Rostro —</span>
           </div>
         </div>
+      </div>
+
+      <div class="view" id="view-acc">
+        <div class="accwrap" id="accLive"><p class="muted small">Cargando control de acceso…</p></div>
       </div>
 
       <div class="view" id="view-cctv">
@@ -671,6 +705,12 @@ html{touch-action:manipulation}
       <h2>Personas y accesos</h2>
       <p class="lead">Cada persona entra con su propio PIN y queda registrado quién abrió y a qué hora. Los PIN se guardan cifrados en el servidor. Dueños y empleados pueden entrar además con huella o rostro (sección siguiente).</p>
       <div id="peopleBox"><p class="muted small">Cargando…</p></div>
+    </section>
+
+    <section class="pane setup" data-pane="acceso" data-n="🚪" data-title="Control de acceso">
+      <h2>Control de acceso (peatonal y vehicular)</h2>
+      <p class="lead">Elegí el rubro, configurá cada puerta, molinete, portón o barrera con su relé, y las reglas: cuota y apto (gimnasio), turnos (consultorio), franjas y asistencia (personal), abonados y tickets por hora (estacionamiento), residentes (barrio). Cada punto tiene su cartel QR / sticker NFC: socios y personal entran con la <b>huella de su celular</b>, los clientes por hora sacan un <b>ticket digital</b> y cualquiera puede <b>tocar el timbre</b>.</p>
+      <div id="accCfg"><p class="muted small">Cargando…</p></div>
     </section>
 
     <section class="pane setup" data-pane="bio" data-n="🖐" data-title="Huella y rostro">
@@ -894,6 +934,9 @@ html{touch-action:manipulation}
     <div class="wiz-acts"><button class="btn ghost" id="wizSkip">Terminar después</button><span class="spacer"></span><button class="btn" id="wizBack">Atrás</button><button class="btn primary" id="wizNext">Siguiente</button></div>
   </div>
 </div>
+
+<!-- Control de acceso: invitación / ticket -->
+<div class="ov-full center" id="accModal"><div class="modal" id="accModalBox"></div></div>
 
 <!-- Timbre del portero digital -->
 <div class="ov-full center" id="ringOv">
@@ -1154,16 +1197,19 @@ void loop() {
 'use strict';
 /* ═══════════════════════════ QR ENCODER (embebido) ═══════════════════════════ */
 /*@@QR_BEGIN*/
-/* SVB-QR: codificador QR minimalista (modo byte, corrección M, versiones 1–10). Sin dependencias.
+/* SVB-QR: codificador QR minimalista (modo byte, corrección M, versiones 1–20). Sin dependencias.
    Esta misma función está embebida en index.html (bloque "QR ENCODER"); tests/qr.test.py verifica que decodifique. */
 function qrEncode(text) {
   const data = Array.from(new TextEncoder().encode(text));
   // [total codewords, ec por bloque, [[nBloques, dataPorBloque], ...]] — nivel M
   const T = [null, [26, 10, [[1, 16]]], [44, 16, [[1, 28]]], [70, 26, [[1, 44]]], [100, 18, [[2, 32]]], [134, 24, [[2, 43]]],
-    [172, 16, [[4, 27]]], [196, 18, [[4, 31]]], [242, 22, [[2, 38], [2, 39]]], [292, 22, [[3, 36], [2, 37]]], [346, 26, [[4, 43], [1, 44]]]];
-  const ALIGN = [null, [], [6, 18], [6, 22], [6, 26], [6, 30], [6, 34], [6, 22, 38], [6, 24, 42], [6, 26, 46], [6, 28, 50]];
+    [172, 16, [[4, 27]]], [196, 18, [[4, 31]]], [242, 22, [[2, 38], [2, 39]]], [292, 22, [[3, 36], [2, 37]]], [346, 26, [[4, 43], [1, 44]]],
+    [404, 30, [[1, 50], [4, 51]]], [466, 22, [[6, 36], [2, 37]]], [532, 22, [[8, 37], [1, 38]]], [581, 24, [[4, 40], [5, 41]]], [655, 24, [[5, 41], [5, 42]]],
+    [733, 28, [[7, 45], [3, 46]]], [815, 28, [[10, 46], [1, 47]]], [901, 26, [[9, 43], [4, 44]]], [991, 26, [[3, 44], [11, 45]]], [1085, 26, [[3, 41], [13, 42]]]];
+  const ALIGN = [null, [], [6, 18], [6, 22], [6, 26], [6, 30], [6, 34], [6, 22, 38], [6, 24, 42], [6, 26, 46], [6, 28, 50],
+    [6, 30, 54], [6, 32, 58], [6, 34, 62], [6, 26, 46, 66], [6, 26, 48, 70], [6, 26, 50, 74], [6, 30, 54, 78], [6, 30, 56, 82], [6, 30, 58, 86], [6, 34, 62, 90]];
   let ver = 0;
-  for (let v = 1; v <= 10; v++) {
+  for (let v = 1; v <= 20; v++) {
     const cap = T[v][2].reduce((s, [n, d]) => s + n * d, 0);
     if (4 + (v < 10 ? 8 : 16) + data.length * 8 <= cap * 8) { ver = v; break; }
   }
@@ -1315,6 +1361,8 @@ const isTauri = !!window.__TAURI__;
 // Varios sistemas publicados en el mismo dominio (ej. usuario.github.io/sistemaA y /sistemaB) comparten localStorage.
 // Cada instalación usa su propio espacio según su carpeta, para no leer datos de otro sistema.
 const LS_NS = 'svbi:' + location.pathname.replace(/[^/]*$/, '') + ':';
+// Migración única: los ajustes de instalaciones anteriores guardados antes de separar el almacenamiento por instalación (claves "svb.*") pasan a la clave propia.
+try { if (localStorage.getItem(LS_NS + 'svb.settings') === null && localStorage.getItem('svb.settings') !== null) Object.keys(localStorage).filter((k) => k.startsWith('svb.')).forEach((k) => localStorage.setItem(LS_NS + k, localStorage.getItem(k))); } catch { /* sin almacenamiento */ }
 const LS = {
   getItem: (k) => localStorage.getItem(LS_NS + k),
   setItem: (k, v) => localStorage.setItem(LS_NS + k, v),
@@ -1486,8 +1534,10 @@ function setView(v) {
   if (typeof FRONT !== 'undefined' && FRONT.on && v && FRONT.html) showFront(false); // "ver cámaras" por voz, etc.
   $$('.tab[data-view]').forEach((b) => b.classList.toggle('active', b.dataset.view === v));
   $$('.view').forEach((el) => el.classList.toggle('active', el.id === 'view-' + v));
-  document.querySelector('main').classList.toggle('wide', v === 'cctv');
+  document.querySelector('main').classList.toggle('wide', v === 'cctv' || v === 'acc');
   if (v === 'cctv' && !$('#cctvGrid').children.length) buildGrid();
+  clearInterval(accLiveT);
+  if (v === 'acc') { loadAccLive(); accLiveT = setInterval(loadAccLive, 30000); }
 }
 setInterval(() => { $('#clock').textContent = new Date().toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }); }, 1000);
 
@@ -2370,6 +2420,8 @@ function connectLive() {
   liveES.addEventListener('settings', (e) => { const d = JSON.parse(e.data); if (d.by !== S.deviceId) pullShared(); });
   liveES.addEventListener('config', (e) => { let d = {}; try { d = JSON.parse(e.data); } catch { /* sin datos */ } refreshStatus().then(() => { if (d.devices) buildGrid(); }); });
   liveES.addEventListener('access', (e) => setAccess(JSON.parse(e.data)));
+  liveES.addEventListener('acc', (e) => { const d = JSON.parse(e.data); tick('ACCESO', `${d.name || (d.plate ? fmtPlateUI(d.plate) : '')} ${d.result === 'DENIED' ? 'denegado' : d.result === 'PAID' ? 'cobro' : d.dir === 'out' ? 'salida' : 'ingreso'}${d.pointName ? ' · ' + d.pointName : ''}`); if ($('#view-acc').classList.contains('active')) { clearTimeout(accDeb); accDeb = setTimeout(loadAccLive, 300); } });
+  liveES.addEventListener('acc-notice', (e) => { const d = JSON.parse(e.data); toast(d.text); speak(d.text.replace(/^[^:]+:\s*/, '')); });
   liveES.addEventListener('occupancy', (e) => paintOcc(JSON.parse(e.data)));
   liveES.addEventListener('scene', (e) => { const d = JSON.parse(e.data); applyNight(d.night); toast(`${d.label} · sistema ${d.armed ? 'ARMADO' : 'desarmado'}`); tick('ESCENA', `${d.label} (${d.by})`); });
   liveES.addEventListener('analytics', (e) => { const d = JSON.parse(e.data); PLAT.recent.unshift(d); if (PLAT.recent.length > 40) PLAT.recent.length = 40; if (d.type && !d.filtered && !['PLATE_READ', 'OCCUPANCY_COUNT', 'DWELL'].includes(d.type)) tick('IA', d.message || d.kind); });
@@ -2884,6 +2936,7 @@ function showPane(id) {
   $$('#adminNav .nb').forEach((b) => b.classList.toggle('active', b.dataset.go === id));
   if (id === 'auditoria') { renderLog(); renderVault(); }
   if (id === 'portero') loadDoorbell();
+  if (id === 'acceso') loadAccCfg();
   if (id === 'bio') checkFaceModel();
   if (id === 'integra') loadIntegra();
   if (id === 'equipos') loadEquipos();
@@ -3078,7 +3131,7 @@ async function saveHours() {
 
 /* ── Personas y accesos ── */
 let PEOPLE = []; let BIO = { pk: false, face: false, faceThr: 0.5, faceLive: true };
-const ROLES = ['Dueño', 'Empleado', 'Proveedor'];
+const ROLES = ['Dueño', 'Empleado', 'Proveedor', 'Socio', 'Cliente', 'Paciente', 'Residente', 'Abonado'];
 const fdate = (t) => new Date(t).toLocaleDateString('es-AR');
 async function loadPeople() {
   if (!net.online) {
@@ -3098,10 +3151,10 @@ function renderPeople() {
       <label class="f">PIN propio (4 a 8 números)<input class="inp" id="npPin" type="password" inputmode="numeric" maxlength="8" autocomplete="new-password"></label>
     </div>
     <div class="cfgacts"><button class="btn primary" id="npAdd">Agregar persona</button><span class="cfgout" id="npOut"></span></div>
-    <p class="small muted" style="margin:10px 0 0"><b>Dueño:</b> entra siempre. <b>Empleado:</b> fuera de horario solo si está permitido en «Horario de atención». <b>Proveedor:</b> solo en horario y sin biometría. El PIN general y el de coacción siguen funcionando igual.</p></div>
+    <p class="small muted" style="margin:10px 0 0"><b>Socio</b> (gimnasio: cuota y apto), <b>Paciente</b> (con turno), <b>Residente</b> (24 h), <b>Abonado</b> (estacionamiento), <b>Cliente</b> (en horario): reglas en <a href="#" onclick="showPane('acceso');return false">Control de acceso</a>. <b>Dueño:</b> entra siempre. <b>Empleado:</b> fuera de horario solo si está permitido en «Horario de atención». <b>Proveedor:</b> solo en horario y sin biometría. El PIN general y el de coacción siguen funcionando igual.</p></div>
   ${PEOPLE.map((p) => `<div class="person ${p.on ? '' : 'off'}" data-pid="${p.id}">
     <div class="ph"><b>${esc(p.name)}</b><span class="chip">${esc(p.role)}</span><span class="chip ${p.hasPin ? 'ok' : ''}">${p.hasPin ? 'PIN cargado' : 'Sin PIN'}</span>
-      ${p.nfc ? '<span class="chip ok">Tarjeta NFC</span>' : ''}${p.pk.length ? `<span class="chip ok">Huella ×${p.pk.length}</span>` : ''}${p.face ? '<span class="chip ok">Rostro</span>' : ''}${p.on ? '' : '<span class="chip">Deshabilitado</span>'}
+      ${p.nfc ? '<span class="chip ok">Tarjeta NFC</span>' : ''}${p.pk.length ? `<span class="chip ok">Huella ×${p.pk.length}</span>` : ''}${p.face ? '<span class="chip ok">Rostro</span>' : ''}${(p.mpk || []).length ? `<span class="chip ok">Celular ×${p.mpk.length}</span>` : ''}${p.paidUntil ? `<span class="chip ${p.paidUntil >= new Date().toISOString().slice(0, 10) ? 'ok' : ''}">Al día hasta ${p.paidUntil.split('-').reverse().join('/')}</span>` : ''}${p.on ? '' : '<span class="chip">Deshabilitado</span>'}
       <span class="small muted">${p.lastIn ? 'Último ingreso: ' + fmtTime(p.lastIn) : 'Sin ingresos todavía'}</span></div>
     <div class="cfgrow">
       <label class="f">Nombre<input class="inp" data-pf="name" value="${esc(p.name)}" maxlength="40"></label>
@@ -3109,6 +3162,17 @@ function renderPeople() {
       <label class="f">Nuevo PIN<input class="inp" data-pf="pin" type="password" inputmode="numeric" maxlength="8" placeholder="${p.hasPin ? 'sin cambios' : '4 a 8 números'}" autocomplete="new-password"></label>
       <label class="f">Tarjeta NFC propia<span style="display:flex;gap:6px"><input class="inp" data-pf="nfc" value="${esc(p.nfc || '')}" placeholder="Número de la tarjeta"><button class="btn sm" data-pact="nfcread" title="Leer tarjeta">Leer</button></span></label>
     </div>
+    <details class="accx" ${['Socio', 'Paciente', 'Residente', 'Abonado', 'Cliente'].includes(p.role) ? 'open' : ''}><summary class="small" style="cursor:pointer;color:#fff">Datos de acceso: documento, teléfono, cuota, apto, patentes y celular</summary>
+      <div class="cfgrow" style="margin-top:10px">
+        <label class="f">Documento<input class="inp" data-pf="doc" value="${esc(p.doc || '')}" maxlength="20"></label>
+        <label class="f">Teléfono (WhatsApp)<input class="inp" data-pf="phone" value="${esc(p.phone || '')}" maxlength="20" placeholder="+54 9 387 …"></label>
+        <label class="f">Cuota / abono al día hasta<input class="inp" data-pf="paidUntil" type="date" value="${esc(p.paidUntil || '')}"></label>
+        <label class="f">Apto físico hasta<input class="inp" data-pf="medicalUntil" type="date" value="${esc(p.medicalUntil || '')}"></label>
+      </div>
+      <div class="cfgrow"><label class="f">Patentes (separadas por coma)<input class="inp" data-pf="plates" value="${esc((p.plates || []).join(', '))}" style="text-transform:uppercase" placeholder="AB 123 CD"></label><label class="f">Notas<input class="inp" data-pf="notes" value="${esc(p.notes || '')}" maxlength="120"></label></div>
+      <div class="small muted">Celulares vinculados: ${(p.mpk || []).length ? p.mpk.map((k) => `<span class="chip ok">${esc(k.device)} · ${fdate(k.ts)}${k.last ? ' · último uso ' + fmtTime(k.last) : ''} <a href="#" data-pact="unlink" data-cid="${esc(k.id)}" style="color:#000">quitar</a></span>`).join(' ') : 'ninguno'}</div>
+      <div class="cfgacts"><button class="btn sm" data-pact="invite">📱 Invitar su celular (huella / Face ID)</button></div>
+    </details>
     <label class="chk"><input type="checkbox" data-pf="on" ${p.on ? 'checked' : ''}>Habilitado para entrar</label>
     <div class="cfgacts"><button class="btn sm primary" data-pact="save">Guardar cambios</button>${p.hasPin ? '<button class="btn sm" data-pact="nopin">Quitar PIN</button>' : ''}<button class="btn sm" data-pact="bio">Huella y rostro →</button><button class="btn sm ghost" data-pact="del">Eliminar</button><span class="cfgout" data-pout></span></div>
   </div>`).join('') || '<p class="muted small">Todavía no hay personas cargadas.</p>'}`;
@@ -3132,6 +3196,8 @@ async function peopleClick(e) {
   const out = $('[data-pout]', card);
   const fail = (m) => { Sfx.err(); out.innerHTML = `<span class="warn" style="display:inline-block;padding:6px 10px">${esc(m)}</span>`; };
   if (b.dataset.pact === 'bio') return showPane('bio');
+  if (b.dataset.pact === 'invite') return accInvite(p);
+  if (b.dataset.pact === 'unlink') { e.preventDefault(); await api(`/api/people/${id}/mpk?cid=${encodeURIComponent(b.dataset.cid)}`, { method: 'DELETE', admin: true }); toast('Celular desvinculado'); return loadPeople(); }
   if (b.dataset.pact === 'nfcread') {
     if (!('NDEFReader' in window)) return fail('Leer tarjetas: abrí este panel en Chrome de un celular Android con NFC. También podés escribir el número.');
     return readNfc((sn) => { if (!sn) return toast('No se pudo leer el número de la tarjeta'); const i = $('[data-pf="nfc"]', card); i.value = sn; toast('Tarjeta leída: tocá Guardar cambios'); });
@@ -3148,6 +3214,8 @@ async function peopleClick(e) {
     if (g('role').value !== p.role) body.role = g('role').value;
     if (g('on').checked !== p.on) body.on = g('on').checked;
     const nfc = g('nfc').value.trim().toUpperCase().replace(/[^0-9A-F]/g, ''); if (nfc !== (p.nfc || '')) body.nfc = nfc;
+    ['doc', 'phone', 'paidUntil', 'medicalUntil', 'notes'].forEach((k) => { const el = g(k); if (el && el.value.trim() !== (p[k] || '')) body[k] = el.value.trim(); });
+    const pl = g('plates'); if (pl) { const v = pl.value.toUpperCase().split(/[,;]+/).map((x) => x.replace(/[^A-Z0-9]/g, '')).filter(Boolean); if (v.join(',') !== (p.plates || []).join(',')) body.plates = v; }
     const pin = g('pin').value.trim();
     if (pin) { if (!/^\d{4,8}$/.test(pin)) return fail('El PIN debe tener de 4 a 8 números'); body.pin = pin; }
     if (body.role === 'Proveedor' && (p.pk.length || p.face) && b.dataset.sure !== '1') { b.dataset.sure = '1'; return fail('Un proveedor no usa biometría: se borrarán su huella y su rostro. Tocá Guardar de nuevo para confirmar.'); }
@@ -3157,6 +3225,253 @@ async function peopleClick(e) {
   if (r.error) return fail(r.error);
   Sfx.ok(); await loadPeople();
   const o2 = $(`[data-pid="${id}"] [data-pout]`); if (o2) o2.innerHTML = '<span class="ok-msg">✔ Guardado</span>';
+}
+
+/* ═══════════════════════════ CONTROL DE ACCESO (peatonal + vehicular) ═══════════════════════════ */
+let ACCL = null; let ACCCFG = null; let accLiveT = null; let accDeb = null;
+const accMoney = (n) => '$' + Math.round(n || 0).toLocaleString('es-AR');
+const accHM = (t) => new Date(t).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', hour12: false });
+const accDur = (m) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+const ACC_TYPE = { PEDESTRIAN: 'Peatonal', VEHICULAR: 'Vehicular' };
+const ACC_DIR = { ENTRY: 'Ingreso', EXIT: 'Egreso', BIDIRECTIONAL: 'Ingreso y egreso' };
+const ACC_MODE = { GENERAL: 'General', GYM: 'Gimnasio', CLINIC: 'Consultorio', STAFF: 'Personal', PARKING: 'Estacionamiento', RESIDENTIAL: 'Residencial' };
+const ACC_RELAY = { main: 'Cerradura principal (ESP32 vinculado)', esp32: 'Otra placa ESP32 SVB', shelly: 'Shelly Gen1 (Shelly 1 / 1PM)', shelly2: 'Shelly Plus / Pro', http: 'Relé por URL (Sonoff DIY, Tasmota, barrera)', mqtt: 'MQTT (Tasmota, ESPHome)', none: 'Sin relé (simulado)' };
+const ACC_RESULT = { OK: 'OK', DENIED: 'DENEGADO', RELAY_FAIL: 'SIN RELÉ', PAID: 'COBRO', ENROLLED: 'VINCULADO' };
+async function loadAccLive() {
+  const box = $('#accLive'); if (!box) return;
+  if (!net.online) { box.innerHTML = '<div class="acard"><p class="muted">El control de acceso necesita el servidor Sistemas VB encendido.</p></div>'; return; }
+  const r = await api('/api/acc/live').catch(() => null);
+  if (!r || !r.points) { box.innerHTML = '<div class="acard"><p class="muted">No se pudo leer el control de acceso.</p></div>'; return; }
+  ACCL = r; renderAccLive();
+}
+function accLogLine(x) {
+  const who = x.name || (x.plate ? fmtPlateUI(x.plate) : '') || (x.ticket ? 'Ticket ' + x.ticket : '');
+  const what = x.result === 'PAID' ? `cobro ${accMoney(x.amount)} · ${x.method || ''}` : x.result === 'ENROLLED' ? 'celular vinculado' : `${x.dir === 'out' ? 'salida' : x.dir === 'in' ? 'ingreso' : ''} ${x.pointName || ''} · ${x.method || ''}`;
+  const cls = x.result === 'DENIED' ? 'no' : x.result === 'RELAY_FAIL' ? 'no' : 'ok';
+  return `<div class="lgrow"><span class="t">${accHM(x.ts)}</span><span><b style="color:#fff">${esc(who)}</b> <span class="muted small">${esc(what)}${x.reason ? ' — ' + esc(x.reason) : ''}</span></span><span class="r ${cls}">${ACC_RESULT[x.result] || esc(x.result)}</span></div>`;
+}
+const fmtPlateUI = (p) => (/^[A-Z]{2}\d{3}[A-Z]{2}$/.test(p) ? `${p.slice(0, 2)} ${p.slice(2, 5)} ${p.slice(5)}` : /^[A-Z]{3}\d{3}$/.test(p) ? `${p.slice(0, 3)} ${p.slice(3)}` : p);
+function renderAccLive() {
+  const r = ACCL; const box = $('#accLive'); if (!r || !box) return;
+  const left = []; const right = [];
+  if (r.parking) {
+    const P = r.parking; const pct = P.capacity ? Math.min(100, Math.round((P.inside / P.capacity) * 100)) : 0;
+    left.push(`<div class="acard"><h3>Estacionamiento <span class="spacer"></span><span class="chip ${P.free ? 'ok' : ''}">${P.free ? P.free + ' libres' : 'COMPLETO'}</span></h3>
+      <div class="occ"><b>${P.inside} / ${P.capacity}</b><span class="muted">vehículos adentro</span></div><div class="occbar"><i style="width:${pct}%"></i></div>
+      <div class="cfgrow" style="margin-top:12px"><label class="f">Ticket manual (patente)<span style="display:flex;gap:6px"><input class="inp" id="tkPlate" maxlength="10" placeholder="AB 123 CD" style="text-transform:uppercase"><button class="btn sm primary" id="tkNew">Emitir y abrir</button></span></label>
+      <label class="f">Medio de cobro<select class="inp" id="tkMethod"><option value="efectivo">Efectivo</option><option value="tarjeta">Tarjeta</option><option value="transferencia">Transferencia</option></select></label></div>
+      ${P.tickets.length ? P.tickets.map((t) => `<div class="tkrow"><span class="pl">${esc(t.plateFmt)}<br><span class="muted small" style="font-family:var(--font);letter-spacing:0">Ticket ${esc(t.id)} · ${accHM(t.entryAt)}</span></span>
+        <span>${accDur(t.minutes)}</span><span>${accMoney(t.status === 'PAID' ? t.paidAmount : t.amount)}</span><span class="stt ${t.status === 'PAID' ? 'paid' : ''}">${t.status === 'PAID' ? 'PAGADO' : 'EN CURSO'}</span>
+        <span style="display:flex;gap:6px">${t.status !== 'PAID' ? `<button class="btn sm primary" data-tkpay="${t.id}">Cobrar</button>` : ''}<button class="btn sm" data-tkexit="${t.id}">Liberar</button></span></div>`).join('') : '<p class="muted small">Sin vehículos con ticket.</p>'}</div>`);
+  }
+  left.push(`<div class="acard"><h3>Registro en vivo <span class="spacer"></span><span class="chip ${r.remote.connected ? 'ok' : ''}">${r.remote.connected ? 'Celulares conectados' : 'Celulares sin conexión'}</span></h3>${r.recent.length ? r.recent.slice(0, 30).map(accLogLine).join('') : '<p class="muted small">Todavía no hay movimientos.</p>'}</div>`);
+  right.push(`<div class="acard"><h3>Puntos de acceso · ${esc(r.rubro)}</h3>${r.points.map((p) => `<div class="ptrow"><span><b style="color:#fff">${esc(p.name)}</b> <span class="muted small">${ACC_TYPE[p.type]} · ${ACC_DIR[p.dir]}${p.on ? '' : ' · deshabilitado'}</span></span><button class="btn sm" data-ptopen="${p.id}">Abrir</button></div>`).join('')}</div>`);
+  if (r.inside.length) right.push(`<div class="acard"><h3>Adentro ahora (${r.inside.length})</h3>${r.inside.map((x) => `<div class="ptrow"><span>${esc(x.name)} <span class="muted small">${esc(x.role)} · desde ${accHM(x.at)}</span></span><span class="muted small">${esc(x.point)}</span></div>`).join('')}</div>`);
+  if (r.appointments.length) right.push(`<div class="acard"><h3>Turnos de hoy</h3>${r.appointments.map((a) => `<div class="ptrow"><span>${accHM(a.at)} · ${esc(a.name)}</span><span class="muted small">${esc(a.pro || '')}</span></div>`).join('')}</div>`);
+  if (r.attendance.length) right.push(`<div class="acard"><h3>Asistencia de hoy</h3>${r.attendance.slice(-20).reverse().map((a) => `<div class="ptrow"><span>${accHM(a.ts)} · ${esc(a.name)}</span><span class="muted small">${a.dir === 'in' ? 'Entrada' : 'Salida'}</span></div>`).join('')}</div>`);
+  box.innerHTML = `<div style="display:flex;flex-direction:column;gap:12px">${left.join('')}</div><div style="display:flex;flex-direction:column;gap:12px">${right.join('')}</div>`;
+}
+async function accLiveClick(e) {
+  const pay = e.target.closest('[data-tkpay]'); const ex = e.target.closest('[data-tkexit]'); const op = e.target.closest('[data-ptopen]');
+  if (e.target.closest('#tkNew')) {
+    const plate = $('#tkPlate').value.trim(); if (plate.length < 5) return toast('Escribí la patente');
+    const pin = await askPin('PIN para emitir ticket'); if (!pin) return;
+    const r = await api('/api/acc/tickets', { method: 'POST', body: { pin, plate, open: true } }).catch((x) => ({ error: x.message }));
+    if (r.error) { Sfx.err(); return toast(r.error); }
+    Sfx.ok(); accTicketModal(r); return loadAccLive();
+  }
+  if (pay || ex) {
+    const id = (pay || ex).dataset.tkpay || (pay || ex).dataset.tkexit;
+    const pin = await askPin(pay ? 'PIN para cobrar' : 'PIN para liberar la salida'); if (!pin) return;
+    const r = await api(`/api/acc/tickets/${id}/${pay ? 'pay' : 'exit'}`, { method: 'POST', body: { pin, method: ($('#tkMethod') || {}).value } }).catch((x) => ({ error: x.message }));
+    if (r.error) { Sfx.err(); return toast(r.error); }
+    Sfx.ok(); toast(pay ? `Cobrado ${accMoney(r.charged)} · ticket ${id}` : `Salida liberada · ${r.plateFmt}`); return loadAccLive();
+  }
+  if (op) {
+    const pin = await askPin('PIN para abrir'); if (!pin) return;
+    const r = await api(`/api/acc/points/${op.dataset.ptopen}/open`, { method: 'POST', body: { pin, reason: 'Apertura manual desde el panel' } }).catch((x) => ({ error: x.message }));
+    if (r.error) { Sfx.err(); return toast(r.error); }
+    Sfx.ok(); toast(r.simulated ? 'Apertura simulada (sin relé configurado)' : r.ok ? 'Abierto' : 'El relé no respondió: ' + (r.error || ''));
+  }
+}
+function accModal(html) {
+  $('#accModalBox').innerHTML = html + '<div class="cfgacts" style="justify-content:center"><button class="btn sm ghost" id="accModalClose">Cerrar</button></div>';
+  $('#accModal').classList.add('show');
+  $('#accModalClose').onclick = () => $('#accModal').classList.remove('show');
+}
+function accTicketModal(t) {
+  accModal(`<h3 style="margin:0;color:#fff">Ticket ${esc(t.id)} · ${esc(t.plateFmt)}</h3><p class="muted small">El conductor escanea este código para llevarse el ticket digital en su celular (o imprimilo).</p><canvas id="accTkQr" width="240" height="240"></canvas><div class="cfgacts" style="justify-content:center"><button class="btn sm" id="accTkPrint">Imprimir ticket</button></div>`);
+  if (t.link) drawQr($('#accTkQr'), t.link);
+  $('#accTkPrint').onclick = () => {
+    const w = window.open('', '_blank'); if (!w) return toast('Permití las ventanas emergentes');
+    w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>Ticket ${esc(t.id)}</title><style>@page{size:80mm auto;margin:4mm}body{font-family:Arial,sans-serif;text-align:center;width:72mm;margin:0 auto}h1{font-size:20px;margin:6px 0}.p{font-size:26px;font-weight:700;letter-spacing:2px;font-family:monospace}img{width:52mm}</style></head><body><h1>${esc(S.biz)}</h1><div class="p">${esc(t.plateFmt)}</div><p>Ticket ${esc(t.id)} · Ingreso ${new Date(t.entryAt).toLocaleString('es-AR')}</p><img src="${$('#accTkQr').toDataURL()}"><p style="font-size:12px">Escaneá para ver el tiempo, pagar y salir.</p><script>window.onload=()=>setTimeout(()=>print(),300)<\/script></body></html>`);
+    w.document.close();
+  };
+}
+
+/* ── Administración: rubro, puntos, reglas, turnos, asistencia ── */
+async function loadAccCfg() {
+  const box = $('#accCfg'); if (!box) return;
+  if (!net.online) { box.innerHTML = '<div class="warn">El control de acceso necesita el servidor Sistemas VB encendido.</div>'; return; }
+  const r = await api('/api/acc/config', { admin: true }).catch(() => null);
+  if (!r || !r.points) { box.innerHTML = '<div class="warn">No se pudo leer la configuración.</div>'; return; }
+  ACCCFG = r; renderAccCfg();
+}
+function accPointCard(p) {
+  const opt = (map, v) => Object.entries(map).map(([k, l]) => `<option value="${k}" ${k === v ? 'selected' : ''}>${l}</option>`).join('');
+  const R = p.relay || { kind: 'main' };
+  return `<div class="accpt" data-apid="${p.id}"><div class="hd"><b>${esc(p.name)}</b><span class="chip">${ACC_TYPE[p.type]}</span><span class="chip">${ACC_DIR[p.dir]}</span><span class="chip">${ACC_MODE[p.mode]}</span>${p.on ? '' : '<span class="chip">Deshabilitado</span>'}${p.geo ? '<span class="chip ok">Geocerca ' + p.geo.radius + ' m</span>' : ''}</div>
+    <div class="cfgrow">
+      <label class="f">Nombre<input class="inp" data-ap="name" value="${esc(p.name)}" maxlength="40"></label>
+      <label class="f">Tipo<select class="inp" data-ap="type">${opt(ACC_TYPE, p.type)}</select></label>
+      <label class="f">Sentido<select class="inp" data-ap="dir">${opt(ACC_DIR, p.dir)}</select></label>
+      <label class="f">Reglas<select class="inp" data-ap="mode">${opt(ACC_MODE, p.mode)}</select></label>
+    </div>
+    <div class="cfgrow">
+      <label class="f">Relé<select class="inp" data-ap="rkind">${opt(ACC_RELAY, R.kind)}</select></label>
+      <label class="f">Dirección del relé<input class="inp" data-ap="rurl" value="${esc(R.url || R.topic || '')}" placeholder="http://192.168.1.50  ·  tema MQTT"></label>
+      <label class="f">Clave / token del relé<input class="inp" data-ap="rtoken" type="password" placeholder="${R.token ? 'sin cambios' : 'opcional'}" autocomplete="new-password"></label>
+      <label class="f">Pulso (ms)<input class="inp" data-ap="pulse" type="number" min="500" max="10000" step="100" value="${p.pulseMs}"></label>
+      <label class="f">Cámara (canal, 0 = ninguna)<input class="inp" data-ap="camera" type="number" min="0" max="64" value="${p.camera}"></label>
+    </div>
+    <div class="cfgrow">
+      <label class="f">Latitud<input class="inp" data-ap="lat" value="${p.geo ? p.geo.lat : ''}" placeholder="-24.7821"></label>
+      <label class="f">Longitud<input class="inp" data-ap="lng" value="${p.geo ? p.geo.lng : ''}" placeholder="-65.4232"></label>
+      <label class="f">Radio (m)<input class="inp" data-ap="radius" type="number" min="10" max="200" value="${p.geo ? p.geo.radius : 25}"></label>
+      <div style="display:flex;align-items:end"><button class="btn sm" data-acp="here" style="width:100%">📍 Usar mi ubicación (parado en el acceso)</button></div>
+    </div>
+    <label class="chk"><input type="checkbox" data-ap="on" ${p.on ? 'checked' : ''}>Habilitado</label>
+    <label class="chk"><input type="checkbox" data-ap="remote" ${p.remote ? 'checked' : ''}>Abrir desde el celular (huella / ticket / timbre)</label>
+    <label class="chk"><input type="checkbox" data-ap="antipassback" ${p.antipassback ? 'checked' : ''}>Antipassback: no se puede volver a entrar sin haber salido</label>
+    <div class="cfgacts"><button class="btn sm primary" data-acp="save">Guardar</button><button class="btn sm" data-acp="poster">Cartel QR</button><button class="btn sm" data-acp="nfc">Sticker NFC</button><button class="btn sm" data-acp="copy">Copiar enlace</button><button class="btn sm" data-acp="test">Probar relé</button><button class="btn sm ghost" data-acp="del">Eliminar</button><span class="cfgout" data-apout></span></div>
+  </div>`;
+}
+function renderAccCfg() {
+  const r = ACCCFG; const R = r.rules; const T = R.parking.tariff;
+  const num = (id, v, min, max, step = 1) => `<input class="inp" id="${id}" type="number" min="${min}" max="${max}" step="${step}" value="${v}">`;
+  const chk = (id, v, label) => `<label class="chk"><input type="checkbox" id="${id}" ${v ? 'checked' : ''}>${label}</label>`;
+  const pages = /github\.io/.test(r.page) ? '' : '';
+  $('#accCfg').innerHTML = `
+  <div class="cfgcard"><h3>1 · Rubro</h3><div class="rubros">${Object.entries(r.templates).map(([k, t]) => `<button class="rubro ${k === r.template ? 'on' : ''}" data-rubro="${k}"><b>${esc(t.label)}</b><small>${esc(t.desc)}</small></button>`).join('')}</div>
+    <p class="small muted" style="margin:10px 0 0">Tipos de persona del rubro: <b>${esc(r.templates[r.template].roles.join(', '))}</b>. Se cargan en <a href="#" onclick="showPane('personas');return false">Personas y accesos</a>.</p></div>
+  <div class="cfgcard"><h3>2 · Puntos de acceso</h3>
+    <p class="small muted">Cada puerta, molinete, portón o barrera con su relé en pulso. El enlace del cartel QR lleva una clave pública del servidor: todo lo que viaja entre el celular y este sistema va cifrado de punta a punta.</p>
+    <div id="accPts">${r.points.map(accPointCard).join('')}</div>
+    <div class="cfgacts"><button class="btn sm" id="accAddPt">+ Agregar punto de acceso</button><span class="cfgout" id="accPtOut"></span></div></div>
+  <div class="cfgcard"><h3>3 · Reglas</h3>
+    <div class="accx"><b class="small" style="color:#fff">Gimnasio / club (socios)</b>${chk('rgPaid', R.gym.requirePaid, 'Exigir cuota al día')}${chk('rgMed', R.gym.requireMedical, 'Exigir apto físico vigente')}<div class="cfgrow"><label class="f">Espera entre ingresos del mismo socio (min)${num('rgCool', R.gym.cooldownMin, 0, 240)}</label></div></div>
+    <div class="accx"><b class="small" style="color:#fff">Consultorio (pacientes con turno)</b><div class="cfgrow"><label class="f">Puede entrar minutos antes${num('rcB', R.clinic.beforeMin, 0, 120)}</label><label class="f">Hasta minutos después${num('rcA', R.clinic.afterMin, 0, 120)}</label></div></div>
+    <div class="accx"><b class="small" style="color:#fff">Personal</b>${chk('rsSch', R.staff.useSchedule, 'Respetar la franja horaria de cada empleado (se carga en su ficha)')}<div class="cfgrow"><label class="f">Tolerancia (min)${num('rsTol', R.staff.toleranceMin, 0, 120)}</label></div></div>
+    <div class="accx"><b class="small" style="color:#fff">Celular</b>${chk('rrOn', R.remote.enabled, 'Permitir abrir con el celular (huella / Face ID)')}${chk('rrGeo', R.remote.requireGeo, 'Exigir estar en el acceso (geocerca de cada punto)')}${chk('rrRing', R.remote.ring, 'Mostrar «Llamar al encargado» (timbre)')}</div>
+    <div class="accx"><b class="small" style="color:#fff">Estacionamiento</b>
+      <div class="cfgrow"><label class="f">Capacidad (lugares)${num('rpCap', R.parking.capacity, 0, 5000)}</label><label class="f">Minutos sin cargo${num('rpFree', T.freeMin, 0, 120)}</label><label class="f">Primera fracción (min)${num('rpFm', T.firstMin, 1, 1440)}</label><label class="f">Precio primera fracción ($)${num('rpFp', T.firstPrice, 0, 1e8, 50)}</label></div>
+      <div class="cfgrow"><label class="f">Fracción siguiente (min)${num('rpSm', T.stepMin, 1, 1440)}</label><label class="f">Precio por fracción ($)${num('rpSp', T.stepPrice, 0, 1e8, 50)}</label><label class="f">Tope por día ($, 0 = sin tope)${num('rpDay', T.dayMax, 0, 1e9, 100)}</label><label class="f">Minutos para salir después de pagar${num('rpGr', T.graceMin, 1, 120)}</label></div>
+      ${chk('rpLpr', R.parking.autoTicketLpr, 'Lectura de patente en la entrada: emitir ticket automáticamente')}
+      <div class="cfgrow"><label class="f">Mercado Pago · Access Token (cobro y verificación automática)<input class="inp" id="rpMp" type="password" placeholder="${R.parking.mpToken ? 'cargado · sin cambios' : 'APP_USR-…'}" autocomplete="new-password"></label><label class="f">O link de pago fijo (sin verificación automática)<input class="inp" id="rpLink" value="${esc(R.parking.paymentLink || '')}" placeholder="https://mpago.la/…"></label></div></div>
+    <div class="cfgacts"><button class="btn sm primary" id="accRulesSave">Guardar reglas</button><span class="cfgout" id="accRulesOut"></span></div></div>
+  <div class="cfgcard"><h3>4 · Turnos (consultorio)</h3><div class="cfgrow"><label class="f">Paciente<select class="inp" id="apPerson">${PEOPLE.filter((p) => p.role === 'Paciente').map((p) => `<option value="${p.id}">${esc(p.name)}</option>`).join('') || '<option value="">Cargá pacientes en Personas</option>'}</select></label><label class="f">Fecha y hora<input class="inp" id="apAt" type="datetime-local"></label><label class="f">Profesional<input class="inp" id="apPro" maxlength="40" placeholder="Dra. Ruiz"></label></div>
+    <div class="cfgacts"><button class="btn sm" id="apAdd">Agendar turno</button><span class="cfgout" id="apOut"></span></div><div id="apList" class="small"></div></div>
+  <div class="cfgcard"><h3>5 · Asistencia del personal</h3><div class="cfgrow"><label class="f">Desde<input class="inp" id="atFrom" type="date"></label><label class="f">Hasta<input class="inp" id="atTo" type="date"></label></div><div class="cfgacts"><button class="btn sm" id="atCsv">Descargar planilla (Excel)</button></div></div>
+  <div class="cfgcard"><h3>6 · Seguridad de los códigos</h3><p class="small muted">Página del celular: <code>${esc(r.page)}</code>. La huella funciona en esa dirección${/^https:/.test(r.page) ? '' : ' (<b>requiere https</b>)'}. Si un cartel se usa para molestar o sospechás que copiaron los códigos, regeneralos: los carteles y stickers viejos dejan de funcionar (los celulares ya vinculados siguen entrando).</p><div class="cfgacts"><button class="btn sm ghost" id="accRegen">Regenerar códigos QR</button><span class="cfgout" id="accRegenOut"></span></div></div>`;
+  const d = new Date(); const iso = (x) => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`;
+  $('#atFrom').value = iso(new Date(d.getFullYear(), d.getMonth(), 1)); $('#atTo').value = iso(d);
+  loadAppointments();
+}
+async function loadAppointments() {
+  const l = await api('/api/acc/appointments', { admin: true }).catch(() => []);
+  const up = (Array.isArray(l) ? l : []).filter((a) => Date.parse(a.at) > Date.now() - 3600e3);
+  $('#apList').innerHTML = up.length ? up.map((a) => `<div class="ptrow"><span>${fmtTime(a.at)} · <b style="color:#fff">${esc(a.name)}</b> ${a.pro ? '· ' + esc(a.pro) : ''}</span><button class="btn sm ghost" data-apdel="${a.id}">Quitar</button></div>`).join('') : '<p class="muted">Sin turnos próximos.</p>';
+}
+function accPointBody(card) {
+  const g = (k) => $(`[data-ap="${k}"]`, card);
+  const kind = g('rkind').value; const url = g('rurl').value.trim();
+  const relay = { kind };
+  if (['esp32', 'shelly', 'shelly2', 'http'].includes(kind)) relay.url = url;
+  if (kind === 'mqtt') relay.topic = url;
+  if (g('rtoken').value) relay.token = g('rtoken').value;
+  else { const prev = ACCCFG.points.find((x) => x.id === card.dataset.apid); if (prev && prev.relay && prev.relay.token && prev.relay.kind === kind) delete relay.token; }
+  const lat = g('lat').value.trim(); const lng = g('lng').value.trim();
+  return { name: g('name').value.trim(), type: g('type').value, dir: g('dir').value, mode: g('mode').value, relay, pulseMs: +g('pulse').value, camera: +g('camera').value,
+    geo: lat && lng ? { lat: +lat, lng: +lng, radius: +g('radius').value } : null, on: g('on').checked, remote: g('remote').checked, antipassback: g('antipassback').checked };
+}
+function printPointPoster(p) {
+  const c = document.createElement('canvas'); c.width = 900; c.height = 900; drawQr(c, p.link);
+  const veh = p.type === 'VEHICULAR'; const exit = p.dir === 'EXIT';
+  const title = veh ? (exit ? '🚗 SALIDA' : p.mode === 'PARKING' ? '🎫 TICKET DIGITAL · ENTRADA' : '🚗 ACCESO VEHICULAR') : (exit ? '🚶 SALIDA' : '🚪 ACCESO');
+  const lines = veh && p.mode === 'PARKING' ? (exit ? 'Escaneá para pagar y abrir la barrera' : 'Escaneá, escribí tu patente y entrá') : 'Escaneá para entrar con la huella de tu celular o llamar al encargado';
+  const logo = new URL(S.logo || 'assets/logo.svg', location.href).href;
+  const w = window.open('', '_blank'); if (!w) return toast('Permití las ventanas emergentes para imprimir');
+  w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(p.name)}</title><style>@page{size:A4;margin:14mm}body{margin:0;font-family:Segoe UI,Arial,sans-serif;text-align:center;color:#000}.p{border:3px solid #000;border-radius:24px;padding:26px;max-width:170mm;margin:0 auto}img.l{max-width:80mm;max-height:36mm;background:#000;border-radius:10px;padding:6px}h1{font-size:32px;margin:16px 0 4px}h2{font-size:22px;margin:0 0 6px;font-weight:500}p{font-size:18px;margin:6px 0}img.q{width:120mm;height:120mm;image-rendering:pixelated;margin:12px 0}.s{font-size:13px;color:#444}</style></head><body><div class="p"><img class="l" src="${logo}"><h1>${title}</h1><h2>${esc(p.name)}</h2><p><b>${lines}</b></p><img class="q" src="${c.toDataURL('image/png')}"><p>o <b>acercá tu celular</b> al sticker NFC</p><p class="s">${esc(S.biz)} · Escaneá con la cámara del celular · Cifrado de punta a punta</p></div><script>window.onload=()=>setTimeout(()=>window.print(),300)<\/script></body></html>`);
+  w.document.close();
+}
+async function accCfgClick(e) {
+  const rb = e.target.closest('[data-rubro]');
+  if (rb) {
+    const k = rb.dataset.rubro; if (k === ACCCFG.template) return;
+    const t = ACCCFG.templates[k];
+    accModal(`<h3 style="margin:0 0 6px;color:#fff">${esc(t.label)}</h3><p class="muted small">${esc(t.desc)}</p><div class="cfgacts" style="justify-content:center"><button class="btn sm primary" id="rbAll">Usar rubro y sus ${t.points} punto(s) de acceso</button><button class="btn sm" id="rbRules">Solo el rubro (mantener mis puntos)</button></div>`);
+    const go = async (rep) => { $('#accModal').classList.remove('show'); const r = await api('/api/acc/config', { method: 'PUT', admin: true, body: { template: k, replacePoints: rep } }).catch((x) => ({ error: x.message })); if (r.error) return toast(r.error); Sfx.ok(); toast(`Rubro: ${t.label}`); loadAccCfg(); };
+    $('#rbAll').onclick = () => go(true); $('#rbRules').onclick = () => go(false); return;
+  }
+  if (e.target.closest('#accAddPt')) { const r = await api('/api/acc/points', { method: 'POST', admin: true, body: { name: `Acceso ${ACCCFG.points.length + 1}` } }).catch((x) => ({ error: x.message })); if (r.error) return toast(r.error); return loadAccCfg(); }
+  if (e.target.closest('#accRulesSave')) {
+    const v = (id) => +$('#' + id).value; const c = (id) => $('#' + id).checked;
+    const rules = { gym: { requirePaid: c('rgPaid'), requireMedical: c('rgMed'), cooldownMin: v('rgCool') }, clinic: { beforeMin: v('rcB'), afterMin: v('rcA') }, staff: { useSchedule: c('rsSch'), toleranceMin: v('rsTol') },
+      remote: { enabled: c('rrOn'), requireGeo: c('rrGeo'), ring: c('rrRing') },
+      parking: { capacity: v('rpCap'), autoTicketLpr: c('rpLpr'), paymentLink: $('#rpLink').value.trim(), tariff: { freeMin: v('rpFree'), firstMin: v('rpFm'), firstPrice: v('rpFp'), stepMin: v('rpSm'), stepPrice: v('rpSp'), dayMax: v('rpDay'), graceMin: v('rpGr') } } };
+    if ($('#rpMp').value.trim()) rules.parking.mpToken = $('#rpMp').value.trim();
+    const r = await api('/api/acc/config', { method: 'PUT', admin: true, body: { rules } }).catch((x) => ({ error: x.message }));
+    $('#accRulesOut').innerHTML = r.error ? `<span class="warn" style="display:inline-block;padding:6px 10px">${esc(r.error)}</span>` : '<span class="ok-msg">✔ Reglas guardadas</span>';
+    if (!r.error) { Sfx.ok(); loadAccCfg(); } return;
+  }
+  if (e.target.closest('#apAdd')) {
+    const r = await api('/api/acc/appointments', { method: 'POST', admin: true, body: { person: $('#apPerson').value, at: $('#apAt').value, pro: $('#apPro').value } }).catch((x) => ({ error: x.message }));
+    $('#apOut').innerHTML = r.error ? `<span class="warn" style="display:inline-block;padding:6px 10px">${esc(r.error)}</span>` : '<span class="ok-msg">✔ Turno agendado</span>';
+    return loadAppointments();
+  }
+  const ad = e.target.closest('[data-apdel]'); if (ad) { await api('/api/acc/appointments?id=' + ad.dataset.apdel, { method: 'DELETE', admin: true }); return loadAppointments(); }
+  if (e.target.closest('#atCsv')) {
+    const r = await api(`/api/acc/attendance?csv=1&from=${$('#atFrom').value}&to=${$('#atTo').value}`, { admin: true, raw: true }).catch(() => null);
+    if (!r || !r.ok) return toast('No se pudo descargar');
+    return download(`asistencia-${$('#atFrom').value}-a-${$('#atTo').value}.csv`, await r.text(), 'text/csv;charset=utf-8');
+  }
+  if (e.target.closest('#accRegen')) {
+    const b = e.target.closest('#accRegen');
+    if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = '¿Seguro? Hay que reimprimir los carteles · tocá de nuevo'; setTimeout(() => { b.dataset.sure = ''; b.textContent = 'Regenerar códigos QR'; }, 5000); return; }
+    await api('/api/acc/regenerate', { method: 'POST', admin: true }); toast('Códigos nuevos: reimprimí los carteles'); return setTimeout(loadAccCfg, 600);
+  }
+  const b = e.target.closest('[data-acp]'); if (!b) return;
+  const card = b.closest('[data-apid]'); const id = card.dataset.apid; const p = ACCCFG.points.find((x) => x.id === id);
+  const out = $('[data-apout]', card);
+  const fail = (m) => { Sfx.err(); out.innerHTML = `<span class="warn" style="display:inline-block;padding:6px 10px">${esc(m)}</span>`; };
+  const a = b.dataset.acp;
+  if (a === 'here') {
+    if (!navigator.geolocation) return fail('Este equipo no tiene ubicación');
+    out.textContent = 'Buscando ubicación…';
+    return navigator.geolocation.getCurrentPosition((pos) => { $('[data-ap="lat"]', card).value = pos.coords.latitude.toFixed(6); $('[data-ap="lng"]', card).value = pos.coords.longitude.toFixed(6); out.innerHTML = `<span class="ok-msg">Ubicación cargada (±${Math.round(pos.coords.accuracy)} m): tocá Guardar</span>`; }, () => fail('No se pudo obtener la ubicación (permitila en el navegador)'), { enableHighAccuracy: true, timeout: 10000 });
+  }
+  if (a === 'poster') return printPointPoster(p);
+  if (a === 'copy') return navigator.clipboard.writeText(p.link).then(() => toast('Enlace copiado')).catch(() => toast('No se pudo copiar'));
+  if (a === 'nfc') {
+    if (!('NDEFReader' in window)) return fail('Grabar NFC: abrí este panel en Chrome de un celular Android');
+    try { toast('Apoyá el sticker NFC atrás del celular…'); await new window.NDEFReader().write({ records: [{ recordType: 'url', data: p.link }] }); toast('Sticker NFC grabado ✔'); } catch (x) { fail('NFC: ' + x.message); } return;
+  }
+  if (a === 'test') { const r = await api(`/api/acc/points/${id}/test`, { method: 'POST', admin: true, body: {} }).catch((x) => ({ error: x.message })); return r.error ? fail(r.error) : (out.innerHTML = `<span class="ok-msg">${r.simulated ? 'Simulado (sin relé)' : r.ok ? '✔ El relé respondió' : '✘ ' + esc(r.error || 'sin respuesta')}</span>`); }
+  if (a === 'del') {
+    if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = '¿Seguro? Tocá de nuevo'; setTimeout(() => { b.dataset.sure = ''; b.textContent = 'Eliminar'; }, 4000); return; }
+    const r = await api(`/api/acc/points/${id}`, { method: 'DELETE', admin: true }).catch((x) => ({ error: x.message })); if (r.error) return fail(r.error); return loadAccCfg();
+  }
+  if (a === 'save') { const r = await api(`/api/acc/points/${id}`, { method: 'PUT', admin: true, body: accPointBody(card) }).catch((x) => ({ error: x.message })); if (r.error) return fail(r.error); Sfx.ok(); await loadAccCfg(); const o2 = $(`[data-apid="${id}"] [data-apout]`); if (o2) o2.innerHTML = '<span class="ok-msg">✔ Guardado</span>'; }
+}
+/* Invitar el celular de una persona */
+async function accInvite(p) {
+  const r = await api(`/api/people/${p.id}/invite`, { method: 'POST', admin: true, body: { hours: 72 } }).catch((x) => ({ error: x.message }));
+  if (r.error) return toast(r.error);
+  const msg = `Hola ${p.name.split(' ')[0]}, este es tu acceso a ${S.biz}. Abrilo desde tu celular y tocá «Activar mi acceso» (vence en 3 días): ${r.url}`;
+  accModal(`<h3 style="margin:0;color:#fff">Invitación para ${esc(p.name)}</h3><p class="muted small">Escaneá el código con el celular de la persona, o mandale el enlace. Se usa una sola vez y vence en 3 días. Código: <b style="color:#fff;font-family:var(--mono);letter-spacing:2px">${esc(r.code)}</b></p><canvas id="accInvQr" width="240" height="240"></canvas>
+    <div class="cfgacts" style="justify-content:center"><a class="btn sm primary" target="_blank" rel="noopener" href="https://wa.me/${esc((r.phone || '').replace(/\D/g, ''))}?text=${encodeURIComponent(msg)}">Enviar por WhatsApp</a><button class="btn sm" id="accInvCopy">Copiar enlace</button></div>`);
+  drawQr($('#accInvQr'), r.url);
+  $('#accInvCopy').onclick = () => navigator.clipboard.writeText(r.url).then(() => toast('Enlace copiado')).catch(() => toast('No se pudo copiar'));
 }
 
 /* ── Huella (passkeys / WebAuthn): la huella nunca sale del celular; el servidor verifica la firma ── */
@@ -3880,6 +4195,8 @@ function wire() {
   $('#hoursForm').addEventListener('click', hoursClick);
   $('#hoursForm').addEventListener('change', hoursChange);
   $('#peopleBox').addEventListener('click', peopleClick);
+  $('#accLive').addEventListener('click', accLiveClick);
+  $('#accCfg').addEventListener('click', accCfgClick);
   $('#bioBox').addEventListener('click', bioClick);
   $('#bioBox').addEventListener('change', bioChange);
   $('#bioBox').addEventListener('input', (e) => { if (e.target.id === 'bThr') $('#bThrV').textContent = (+e.target.value).toFixed(2); });

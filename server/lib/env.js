@@ -66,6 +66,7 @@ function readConfig(env = process.env) {
       cooldown: int('DOORBELL_COOLDOWN', 15),
       whatsapp: env.DOORBELL_WHATSAPP || '',
     },
+    access: { topic: env.ACCESS_TOPIC || '', origins: env.ACCESS_ORIGINS || '', page: env.ACCESS_PAGE || '' },
     telegramPoll: env.TELEGRAM_POLL !== '0',
     whatsapp: {
       to: env.WHATSAPP_TO || '',

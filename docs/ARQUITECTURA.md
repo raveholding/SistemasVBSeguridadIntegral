@@ -551,3 +551,9 @@ python3 tests/e2e_accesos.py    # 22 pruebas de personas, horario, huella y rost
 
 Sistemas VB Seguridad Integral · **Vincular Business · Sistema VB** · Salta, Argentina
 WhatsApp (387) 4484132 · vincularbusiness@gmail.com
+
+---
+
+## 10. Control de acceso unificado (2.4) ✅
+
+Motor de reglas peatonal + vehicular por rubro (comercio, gimnasio, consultorio, oficina, estacionamiento, barrio), puntos de acceso con relés de cualquier marca, ingreso por celular con passkeys sobre un canal cifrado de punta a punta (ECDH + AES-GCM sobre el relevo ntfy), tickets de estacionamiento con tarifa y Mercado Pago, LPR, asistencia y turnos. Documentación completa: [`CONTROL-ACCESO.md`](CONTROL-ACCESO.md) · hardware: [`INSTALACION-ACCESOS.md`](INSTALACION-ACCESOS.md) · esquema SQL para la nube: [`sql/control_acceso.sql`](sql/control_acceso.sql).

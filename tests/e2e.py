@@ -329,7 +329,7 @@ def main():
             page.click("#adminKeys .key[data-k='OK']")
             page.wait_for_selector("#adminOv.show", timeout=5000)
             check("PIN 1234 abre el panel de ingeniería", True)
-            check("19 secciones de administración", page.locator("#adminNav .nb").count() == 19)
+            check("20 secciones de administración", page.locator("#adminNav .nb").count() == 20)
             page.click("[data-go='firmware']")
             check("Firmware ESP32 visible", "WebServer server(80)" in page.inner_text("#fwView"))
             page.click("[data-go='camaras']")
