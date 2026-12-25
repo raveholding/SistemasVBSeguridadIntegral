@@ -20,10 +20,16 @@ const out = html
   .replace(/\/\*@@QR_BEGIN\*\/[\s\S]*?\/\*@@QR_END\*\//, () => `/*@@QR_BEGIN*/\n${qr}\n/*@@QR_END*/`)
   .replace(/<!--@@FW_BEGIN-->[\s\S]*?<!--@@FW_END-->/, () => `<!--@@FW_BEGIN--><script type="text/plain" id="fw-src">${fw}\n</script><!--@@FW_END-->`);
 
+// La página de acceso del celular también lleva el codificador QR (ticket digital)
+const accPath = path.join(ROOT, 'acceso.html');
+const acc = fs.readFileSync(accPath, 'utf8');
+const accOut = acc.replace(/\/\*@@QR_BEGIN\*\/[\s\S]*?\/\*@@QR_END\*\//, () => `/*@@QR_BEGIN*/\n${qr}\n/*@@QR_END*/`);
+
 if (process.argv.includes('--check')) {
-  if (out !== html) { console.error('index.html desactualizado: ejecutar node tools/embed.js'); process.exit(1); }
-  console.log('index.html sincronizado');
+  if (out !== html || accOut !== acc) { console.error('index.html o acceso.html desactualizados: ejecutar node tools/embed.js'); process.exit(1); }
+  console.log('index.html y acceso.html sincronizados');
 } else {
   fs.writeFileSync(htmlPath, out);
-  console.log('index.html actualizado');
+  fs.writeFileSync(accPath, accOut);
+  console.log('index.html y acceso.html actualizados');
 }

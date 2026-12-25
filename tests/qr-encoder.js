@@ -1,13 +1,16 @@
-/* SVB-QR: codificador QR minimalista (modo byte, corrección M, versiones 1–10). Sin dependencias.
+/* SVB-QR: codificador QR minimalista (modo byte, corrección M, versiones 1–20). Sin dependencias.
    Esta misma función está embebida en index.html (bloque "QR ENCODER"); tests/qr.test.py verifica que decodifique. */
 function qrEncode(text) {
   const data = Array.from(new TextEncoder().encode(text));
   // [total codewords, ec por bloque, [[nBloques, dataPorBloque], ...]] — nivel M
   const T = [null, [26, 10, [[1, 16]]], [44, 16, [[1, 28]]], [70, 26, [[1, 44]]], [100, 18, [[2, 32]]], [134, 24, [[2, 43]]],
-    [172, 16, [[4, 27]]], [196, 18, [[4, 31]]], [242, 22, [[2, 38], [2, 39]]], [292, 22, [[3, 36], [2, 37]]], [346, 26, [[4, 43], [1, 44]]]];
-  const ALIGN = [null, [], [6, 18], [6, 22], [6, 26], [6, 30], [6, 34], [6, 22, 38], [6, 24, 42], [6, 26, 46], [6, 28, 50]];
+    [172, 16, [[4, 27]]], [196, 18, [[4, 31]]], [242, 22, [[2, 38], [2, 39]]], [292, 22, [[3, 36], [2, 37]]], [346, 26, [[4, 43], [1, 44]]],
+    [404, 30, [[1, 50], [4, 51]]], [466, 22, [[6, 36], [2, 37]]], [532, 22, [[8, 37], [1, 38]]], [581, 24, [[4, 40], [5, 41]]], [655, 24, [[5, 41], [5, 42]]],
+    [733, 28, [[7, 45], [3, 46]]], [815, 28, [[10, 46], [1, 47]]], [901, 26, [[9, 43], [4, 44]]], [991, 26, [[3, 44], [11, 45]]], [1085, 26, [[3, 41], [13, 42]]]];
+  const ALIGN = [null, [], [6, 18], [6, 22], [6, 26], [6, 30], [6, 34], [6, 22, 38], [6, 24, 42], [6, 26, 46], [6, 28, 50],
+    [6, 30, 54], [6, 32, 58], [6, 34, 62], [6, 26, 46, 66], [6, 26, 48, 70], [6, 26, 50, 74], [6, 30, 54, 78], [6, 30, 56, 82], [6, 30, 58, 86], [6, 34, 62, 90]];
   let ver = 0;
-  for (let v = 1; v <= 10; v++) {
+  for (let v = 1; v <= 20; v++) {
     const cap = T[v][2].reduce((s, [n, d]) => s + n * d, 0);
     if (4 + (v < 10 ? 8 : 16) + data.length * 8 <= cap * 8) { ver = v; break; }
   }

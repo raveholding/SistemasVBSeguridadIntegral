@@ -10,7 +10,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SHOTS = os.path.join(ROOT, 'tests', 'screenshots'); os.makedirs(SHOTS, exist_ok=True)
 s = socket.socket(); s.bind(('127.0.0.1', 0)); PORT = s.getsockname()[1]; s.close()
 tmp = tempfile.mkdtemp(prefix='svb-e2e-frente-'); open(os.path.join(tmp, '.env'), 'w').close()
-env = {**os.environ, 'PORT': str(PORT), 'HOST': '127.0.0.1', 'GO2RTC_DISABLED': '1', 'DATA_DIR': os.path.join(tmp, 'data'), 'DOORBELL': '0', 'TELEGRAM_POLL': '0', 'PUSH_ENABLED': '0', 'SVB_ENV_FILE': os.path.join(tmp, '.env')}
+env = {**os.environ, 'PORT': str(PORT), 'HOST': '127.0.0.1', 'GO2RTC_DISABLED': '1', 'DATA_DIR': os.path.join(tmp, 'data'), 'DOORBELL': '0', 'TELEGRAM_POLL': '0', 'PUSH_ENABLED': '0', 'WIZARD_AUTO': '0', 'SVB_ENV_FILE': os.path.join(tmp, '.env')}
 srv = subprocess.Popen(['node', 'server.js'], cwd=os.path.join(ROOT, 'server'), env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 time.sleep(1.5)
 URL = f'http://localhost:{PORT}/'
@@ -83,9 +83,9 @@ try:
         t2 = pg.locator('#front').inner_text()
         check('nombre, frase y dirección del cliente', 'Ferretería' in t2 and 'Todo para tu obra' in t2 and 'Av. Belgrano 123' in t2)
         # Fuera de horario
-        pg.evaluate("ACC.mode='off'; ACC.text='Lun a Vie 9 a 18 h'; paintAccess()"); pg.wait_for_timeout(300)
-        t3 = pg.locator('#front').inner_text()
-        check('fuera de horario: aviso y estado', 'Fuera de horario' in t3 and pg.locator('[data-fr=bell].blocked').count() == 1)
+        # (se pinta y se lee en el mismo paso: el estado real lo manda el servidor y el sondeo de 15 s lo vuelve a poner)
+        t3, nb = pg.evaluate("(()=>{ACC.mode='off'; ACC.text='Lun a Vie 9 a 18 h'; paintAccess(); return [document.querySelector('#front').innerText, document.querySelectorAll('[data-fr=bell].blocked').length];})()")
+        check('fuera de horario: aviso y estado', 'Fuera de horario' in t3 and nb == 1)
         check('fuera de horario: la emergencia sigue disponible', pg.locator('[data-fr=sos]').is_enabled())
         pg.screenshot(path=SHOTS + '/frente-02-cerrado.png')
         # "Ver cámaras" por voz pasa a la consola

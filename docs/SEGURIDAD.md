@@ -1,6 +1,6 @@
 # Sistemas VB Seguridad Integral — Revisión de seguridad
 
-Versión 2.3.0 · 3/11/2026
+Versión 2.4.0 · 24/12/2026
 
 ## Contra qué se protege
 
@@ -33,6 +33,14 @@ Versión 2.3.0 · 3/11/2026
 - Cada llamada usa un **tema de señalización propio** (`<tema>-v<id>`). El panel nunca recibe ni muestra el tema principal.
 - El panel acepta **una sola foto y una sola oferta de video por llamada**, con tamaños limitados y validación de formato. El video viaja cifrado de punta a punta (DTLS-SRTP de WebRTC), de celular a panel, sin pasar por servidores.
 
+### Control de acceso 2.4: cómo está protegido
+- Pedidos y respuestas cifrados de punta a punta (ECDH P-256 + HKDF-SHA256 + AES-256-GCM); el relevo público solo ve texto cifrado. Nadie puede hacerse pasar por el local.
+- Antirepetición: marca de tiempo ±90 s e identificador único; mensajes alterados se descartan.
+- Passkeys del celular: invitación de un uso (72 h), desafío de 30 s atado a la sesión, origen y dominio verificados, huella/Face ID obligatoria (UV), contador contra copias, hasta 3 celulares por persona.
+- Desde el celular no hay bloqueo por intentos (evita que alguien con el QR deje sin acceso a todos): 60 pedidos por minuto como máximo y aviso al dueño con 20 fallos en 10 minutos. **Regenerar códigos** invalida los carteles.
+- Tickets con token de 128 bits (solo se guarda su hash). Caja y aperturas manuales con PIN del personal y registro de quién lo hizo.
+- Corregido: el portero dejaba de funcionar al renombrar el repositorio (GitHub Pages no redirige); el servidor ahora corrige solo la dirección vieja y el actualizador detecta la carpeta sin importar el nombre.
+
 ## Pendiente (en orden de prioridad)
 
 | Prioridad | Problema | Solución propuesta |
@@ -40,7 +48,7 @@ Versión 2.3.0 · 3/11/2026
 | **P1-a** | **Cerradura ESP32:** la clave viaja tal cual en cada apertura por el WiFi del lugar. Quien capture ese tráfico una vez puede volver a abrir la puerta cuando quiera. | Desafío-respuesta: el servidor pide un número de un solo uso a la cerradura y firma la orden con HMAC-SHA256. Requiere cambiar el firmware y probarlo con una placa real antes de publicarlo. |
 | **P1-b** | **Un dominio por cliente.** Hoy todos los sistemas de clientes están en `raveholding.github.io`, así que cualquiera de esos sistemas puede leer los datos guardados en el navegador de los otros. | Dominio propio de Vincular con un subdominio por cliente (GitHub Pages permite un dominio por repositorio), por ejemplo `rave.vincularbusiness.com.ar`. Afecta a los sistemas de RAVE y Cannabismática, que no se modificaron. |
 | **P1-c** | En modo sin servidor, los PINs de respaldo quedan guardados en texto en el navegador de la tablet. | Guardar solo un hash (PBKDF2) y pasar a PINs de 6 dígitos. |
-| P2 | **Portero QR:** el código del QR es el único secreto. Quien lo escanea puede escuchar el relevo público y ver los nombres de otros visitantes o mandar respuestas falsas. | Cifrado de punta a punta con una clave pública del panel incluida en el QR (ECDH + AES-GCM) y servidor ntfy propio con acceso por token. |
+| P2 | **Portero QR clásico (`timbre.html`):** el código del QR es el único secreto; quien lo escanea puede escuchar el relevo y ver nombres de otros visitantes. | **Resuelto en el control de acceso 2.4** (`acceso.html`): cifrado de punta a punta ECDH + AES-GCM con la clave pública del servidor en el QR. Falta migrar la videollamada del timbre clásico al mismo canal y opcionalmente un servidor ntfy propio. |
 | P2 | En la red local, la contraseña del panel y los PINs viajan sin cifrar. | HTTPS en la red: `tailscale serve` o un certificado propio. |
 | P2 | Si el video P2P no conecta (redes con NAT estricto), el panel queda con la foto. | Servidor TURN propio. |
 | P3 | La auditoría se puede borrar o editar con acceso al disco. | Registro encadenado con hashes: se nota si falta o se cambió un evento. |
@@ -49,7 +57,8 @@ Versión 2.3.0 · 3/11/2026
 ## Cómo se verifica
 
 ```bash
-cd server && npm test                 # 34 pruebas, incluye test/security.test.js
+cd server && npm test                 # 38 pruebas, incluye test/security.test.js y test/access-control.test.js
+python3 tests/e2e_control_acceso.py   # control de acceso con navegador real y huella virtual
 python3 tests/e2e_videoportero.py     # video portero, teclado de PC, almacenamiento separado
 ```
 

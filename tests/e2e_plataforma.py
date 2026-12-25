@@ -65,7 +65,7 @@ try:
         check('llegada desarma y apaga noche', api('/api/v1/status')['armed'] is False and not pg.evaluate("document.body.classList.contains('ir')"))
         # Administración
         pg.locator('#btnAdmin').click(); pg.wait_for_timeout(300); pin(pg, '1234'); pg.wait_for_timeout(1500)
-        check('19 secciones (con Equipos e Integraciones)', pg.locator('#adminNav .nb').count() == 19)
+        check('20 secciones (con Equipos, Integraciones y Control de acceso)', pg.locator('#adminNav .nb').count() == 20)
         pg.wait_for_selector('#cfgForm .cfgcard', timeout=8000)
         titles = pg.locator('#cfgForm .cfgcard h3').all_inner_texts()
         check('grupo Sector e IA', 'Sector e inteligencia artificial' in titles, titles)
@@ -78,7 +78,7 @@ try:
         check('escenas se ocultan en comercio', not pg.locator('#sceneActs').is_visible())
         pg.locator('#adminNav [data-go="integra"]').click(); pg.wait_for_timeout(1500)
         box = pg.locator('#integraBox').inner_text()
-        check('estado de componentes', 'Estado del sistema' in box and 'Sistemas VB Seguridad Integral v2.3.0' in box, box[:300])
+        check('estado de componentes', 'Estado del sistema' in box and 'Sistemas VB Seguridad Integral v2.4.0' in box, box[:300])
         check('aforo en la sección', pg.locator('#igOcc').inner_text().startswith('5'))
         pg.locator('[data-ig="occ-"]').click(); pg.wait_for_timeout(600)
         check('−1 sale actualiza', pg.locator('#igOcc').inner_text().startswith('4') and pg.locator('#stOcc span').inner_text() == '4/5')

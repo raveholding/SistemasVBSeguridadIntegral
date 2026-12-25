@@ -1,5 +1,5 @@
 /* Sistemas VB Seguridad Integral — Service Worker: el panel abre aunque se corte internet o el servidor. */
-const CACHE = 'svbi-v2:' + self.registration.scope; // caché propia de esta instalación (otros sistemas del mismo dominio no la borran)
+const CACHE = 'svbi-v3:' + self.registration.scope; // caché propia de esta instalación (otros sistemas del mismo dominio no la borran)
 const SHELL = ['./', './index.html', './manifest.webmanifest', './assets/logo.svg', './assets/icon-192.png', './assets/icon-512.png'];
 
 self.addEventListener('install', (e) => {

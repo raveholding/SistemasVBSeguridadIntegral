@@ -15,7 +15,7 @@
 const fs = require('fs');
 const crypto = require('crypto');
 
-const ROLES = ['Dueño', 'Empleado', 'Proveedor'];
+const ROLES = ['Dueño', 'Empleado', 'Proveedor', 'Socio', 'Cliente', 'Paciente', 'Residente', 'Abonado'];
 const BIO_ROLES = ['Dueño', 'Empleado'];
 const DAYN = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
 const H = (from, to) => [{ from, to }];
@@ -163,6 +163,8 @@ class AccessStore {
   /** Vista para el panel: sin hashes de PIN ni plantillas faciales. */
   view(p) {
     return { id: p.id, name: p.name, role: p.role, on: p.on, hasPin: !!p.pin, consent: p.consent || 0, created: p.created,
+      doc: p.doc || '', phone: p.phone || '', plates: p.plates || [], paidUntil: p.paidUntil || '', medicalUntil: p.medicalUntil || '', points: p.points || [], sched: p.sched || null, notes: p.notes || '',
+      mpk: (p.mpk || []).map((k) => ({ id: k.id, device: k.device, ts: k.ts, last: k.last || null, origin: k.origin })),
       nfc: p.nfc || '', pk: (p.pk || []).map((k) => ({ id: k.id, kind: k.kind, ts: k.ts, origin: k.origin })), face: p.face && p.face.d ? { n: p.face.d.length, ts: p.face.ts } : null, lastIn: p.lastIn || null };
   }
   get(id) { return this.people.find((p) => p.id === id); }
@@ -188,6 +190,25 @@ class AccessStore {
       p.nfc = k;
     }
     if (b.consent !== undefined) { if (b.consent) p.consent = p.consent || Date.now(); else this.wipeBio(p); }
+    // Datos para el control de acceso por rubro
+    if (b.doc !== undefined) p.doc = String(b.doc || '').replace(/[^0-9A-Za-z.-]/g, '').slice(0, 20);
+    if (b.phone !== undefined) p.phone = String(b.phone || '').replace(/[^0-9+]/g, '').slice(0, 20);
+    if (b.notes !== undefined) p.notes = String(b.notes || '').replace(/[\r\n<>]/g, ' ').slice(0, 120);
+    for (const k of ['paidUntil', 'medicalUntil']) {
+      if (b[k] === undefined) continue;
+      if (b[k] && !/^\d{4}-\d{2}-\d{2}$/.test(String(b[k]))) throw new Error('Fecha no válida (usar AAAA-MM-DD)');
+      p[k] = b[k] || '';
+    }
+    if (b.plates !== undefined) {
+      const list = (Array.isArray(b.plates) ? b.plates : String(b.plates || '').split(/[,;\s]+/)).map((x) => String(x).toUpperCase().replace(/[^A-Z0-9]/g, '')).filter(Boolean);
+      if (list.length > 5) throw new Error('Máximo 5 patentes por persona');
+      if (list.some((x) => !/^[A-Z0-9]{5,8}$/.test(x))) throw new Error('Patente no válida');
+      const dup = list.find((x) => this.people.some((o) => o.id !== p.id && (o.plates || []).includes(x)));
+      if (dup) throw new Error(`La patente ${dup} ya es de otra persona`);
+      p.plates = [...new Set(list)];
+    }
+    if (b.points !== undefined) p.points = (Array.isArray(b.points) ? b.points : []).map((x) => String(x).slice(0, 20)).slice(0, 32);
+    if (b.sched !== undefined) p.sched = b.sched ? normalizeHours({ sched: b.sched }, DEFAULT_HOURS).sched : null;
     this.save(); return p;
   }
   wipeBio(p) { p.consent = 0; p.pk = []; p.face = null; }
@@ -216,6 +237,27 @@ class AccessStore {
     if ((p.pk || []).length >= 5) throw new Error('Máximo 5 huellas por persona');
     p.pk = (p.pk || []).concat({ id, pub, alg, kind: kind === 'Celular' ? 'Celular' : 'Dispositivo', origin, rpId, counter: 0, ts: Date.now() });
     this.save();
+  }
+  /** Passkey del celular de la persona (página pública de acceso). No guarda biometría: solo la clave pública. */
+  addMobilePasskey(p, { id, pub, alg, origin, rpId, device }) {
+    if (!/^[\w-]{16,512}$/.test(String(id || ''))) throw new Error('Identificador de passkey inválido');
+    if (![-7, -257].includes(alg)) throw new Error('Algoritmo no soportado');
+    try { crypto.createPublicKey({ key: b64u.dec(pub), format: 'der', type: 'spki' }); } catch { throw new Error('Clave pública inválida'); }
+    if (this.people.some((x) => (x.pk || []).concat(x.mpk || []).some((k) => k.id === id))) throw new Error('Ese celular ya está vinculado');
+    if ((p.mpk || []).length >= 3) throw new Error('Máximo 3 celulares por persona: quitá uno desde el panel');
+    p.mpk = (p.mpk || []).concat({ id, pub, alg, origin, rpId, device: String(device || 'Celular').replace(/[<>\r\n]/g, '').slice(0, 40), counter: 0, ts: Date.now() });
+    this.save();
+  }
+  removeMobilePasskey(p, cid) { p.mpk = (p.mpk || []).filter((k) => k.id !== cid); this.save(); }
+  /** Verifica la firma del celular contra un desafío ya validado. Devuelve { person } o { error }. */
+  verifyMobileAssertion(a, challenge) {
+    const person = this.people.find((x) => (x.mpk || []).some((k) => k.id === a.id));
+    if (!person) return { error: 'Este celular no está vinculado' };
+    const cred = person.mpk.find((k) => k.id === a.id);
+    const r = verifyAssertion(cred, a, challenge);
+    if (!r.ok) return { error: r.error, person };
+    cred.counter = r.counter; cred.last = Date.now(); this.save();
+    return { person };
   }
   removePasskey(p, cid) { p.pk = (p.pk || []).filter((k) => k.id !== cid); this.save(); }
   /** Devuelve { person } o { error } */
@@ -266,4 +308,4 @@ class AccessStore {
 function normNfc(s) { const t = String(s || '').toUpperCase().replace(/[^0-9A-F]/g, ''); return t.length >= 8 && t.length <= 40 ? t : ''; }
 function cleanName(s) { const n = String(s || '').replace(/[\r\n<>]/g, '').trim().slice(0, 40); if (!n) throw new Error('Falta el nombre'); return n; }
 
-module.exports = { AccessStore, ROLES, BIO_ROLES, schedActive, isOpen, hoursText, normalizeHours, hashPin, checkPin, verifyAssertion, b64u, DEFAULT_HOURS };
+module.exports = { AccessStore, sha256, ROLES, BIO_ROLES, schedActive, isOpen, hoursText, normalizeHours, hashPin, checkPin, verifyAssertion, b64u, DEFAULT_HOURS };
